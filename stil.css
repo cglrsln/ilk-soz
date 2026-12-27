@@ -113,3 +113,27 @@ span.kutucuk{display:flex;align-items:center;font-weight:700}.kutucuk.yeni{box-s
 .calIk{flex:none;width:58px;height:58px;border-radius:16px;background:var(--nane);display:grid;place-items:center}.calIk .ik{width:34px;height:34px}
 .ekleAdim{list-style:none;margin:0;padding:0;display:grid;gap:12px;width:100%}.ekleAdim li{display:flex;align-items:center;gap:14px;text-align:left;background:#fff;border:1.5px solid var(--cizgi);border-radius:22px;padding:12px}.ekleAdim b{min-width:0;overflow-wrap:anywhere;font-size:min(1.05rem,5.6vw)}
 #alt>.satir{text-align:center}.ekleAdim{gap:9px}.ekleAdim li{padding:9px 12px}
+
+/* Ana ekran: tek kartta resim ve yeşil düğme, altında yeri değişmeyen dört kutu. */
+#ana.ev{gap:12px;padding:6px 4px 8px}#ana.ev::before,#ana.ev::after{flex:0 0 0}#ana.ilk::before,#ana.ilk::after{flex:1 0 0}
+.ustIki{display:flex}.ustIki .ust-dg{padding:8px 7px;gap:6px;font-size:min(.85rem,5.2vw)}
+#ana.ev>.kapak{flex:1 0 auto;max-height:640px;display:flex;flex-direction:column}#ana.ilk>.kapak{flex:0 0 auto}
+.ev .sahneDg{flex:1 1 130px;min-height:130px;max-height:420px;position:relative;overflow:hidden}.ilk .sahneDg{flex-basis:min(38vh,330px)}
+.ev .konKapak{position:absolute;inset:0;height:auto}.ev .konKapak img{position:absolute;bottom:0;left:50%;transform:translateX(-50%);height:92%;max-height:none;max-width:none}
+.kapakUc{position:absolute;inset:0;display:grid;grid-template:1fr 1fr/2fr 1fr;gap:4px}.kapakUc img{width:100%;height:100%;min-height:0;object-fit:cover;object-position:50% 35%}.kapakUc img:first-child{grid-row:1/3}
+.ev .kapakYazi{flex:none;padding:12px 14px 16px}.ev .kapakYazi .ana{margin-top:6px}.ev .kapakYazi .ikincil{margin-top:5px}@media (max-height:700px){.iri .ev .adimlar{display:none}}
+.ev .etiket{font-size:min(.85rem,5vw)}.tamamEt{display:inline-flex;align-items:center;gap:7px;background:var(--nane);color:#0b4f42}
+.evKutular{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%}
+.evKutu{background:#fff;border:1.5px solid #b3cec1;border-radius:22px;min-height:70px;padding:8px;gap:10px;justify-content:flex-start;text-align:left;color:var(--murekkep);box-shadow:0 4px 12px #203e2e12}
+.evIk{flex:none;width:48px;height:48px;border-radius:15px;display:grid;place-items:center}.evIk .ik{width:29px;height:29px}
+.evAd{min-width:0;display:grid;gap:2px}.evAd b{font-size:min(1rem,4.6vw);line-height:1.12}.evAd small{font-size:min(.8rem,4.2vw);font-weight:600;color:var(--yumusak);line-height:1.1}
+.r-kiremit .evIk{background:#fde2d5;color:#963a12}.r-mavi .evIk{background:#dce9f8;color:#1d4c86}.r-yesil .evIk{background:var(--nane);color:#075347}.r-altin .evIk{background:#ffeec4;color:#74470f}
+.evKutu:disabled{border-style:dashed;box-shadow:none;color:var(--yumusak)}.evKutu:disabled .evIk{background:#edf0ea;color:#6b7f79}
+.iri .evKutu{flex-direction:column;text-align:center;justify-content:center;gap:5px}.iri .evAd b{font-size:min(1rem,7vw)}.iri .evAd small{font-size:min(.8rem,5.5vw)}
+.kontrast .evKutu{border:2.5px solid #003a31}
+.anlatilan{outline:6px solid var(--altin);outline-offset:2px;box-shadow:0 0 26px 8px #ffc45399!important}
+#anlat{position:absolute;left:12px;right:12px;top:66px;z-index:8;background:#fff;border:3px solid var(--altin);border-radius:24px;padding:14px;display:grid;gap:10px;text-align:center;box-shadow:0 10px 34px #18383455}#anlat.altta{top:auto;bottom:14px}#anlat p{font-size:min(1.2rem,6.4vw);font-weight:700;line-height:1.25}
+@media (max-width:388px){body[data-sayfa=ev] .logo{font-size:0;gap:0}}.iri body[data-sayfa=ev] .logo{font-size:0;gap:0}
+@media (max-width:350px){html:not(.iri) .evKutu{gap:7px;padding:6px}.evIk{width:40px;height:40px}.evIk .ik{width:25px;height:25px}}
+@media (max-height:640px) and (max-aspect-ratio:1/1){.ev .adimlar{display:none}.ev .kapakYazi{gap:6px;padding:10px 12px 14px}.evKutu{min-height:60px;padding:6px}#ana.ev{gap:9px}}
+@media (min-aspect-ratio:1/1) and (max-height:560px){#ana.ev{flex-direction:row;align-items:stretch;gap:12px}#ana.ev>.kapak{flex:1 1 0;min-width:0;width:auto}.ev .sahneDg{min-height:70px;flex-basis:70px}.ev .adimlar{display:none}.ev .kapakYazi{gap:5px;padding:8px 12px 12px}#ana.ev>.evKutular{flex:1 1 0;min-width:0;width:auto}.ev .not{display:none}.evKutu{min-height:60px;flex-direction:column;justify-content:center;text-align:center;gap:5px}#ana.ilk>.kapak{flex:0 1 460px;margin:0 auto}#ana.ilk::before,#ana.ilk::after{display:none}.iki .sahneDg{display:none}.iki .kapakYazi{margin:auto 0}}
