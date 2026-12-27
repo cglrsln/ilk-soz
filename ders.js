@@ -12,7 +12,7 @@ function kur(icerik,depo,saat=()=>Date.now(),rast=Math.random){
   for(const g of gruplar)for(const w of g.kelimeler){kelimeler[w.id]=w;grubu[w.id]=g;}
   const G=id=>gruplar.find(g=>g.id===id);
   const gunBasi=(t,n=0)=>{const d=new Date(t);d.setDate(d.getDate()+n);d.setHours(0,0,0,0);return d.getTime();};
-  const bos=()=>({surum:5,sesOnay:false,sessiz:false,dokundu:false,ayar:{yazi:1,sakin:false,kontrast:false,oto:true,okunus:false,cok:false},grup:gruplar[0].id,aktif:null,kelime:{},gruplar:{},oturumlar:{},konusma:{},duyulan:{},bolumBitti:{},bolumAcildi:{},son:0});
+  const bos=()=>({surum:5,sesOnay:false,sessiz:false,dokundu:false,ayar:{yazi:1,sakin:false,kontrast:false,oto:true,okunus:false,cok:false},grup:gruplar[0].id,aktif:null,kelime:{},gruplar:{},oturumlar:{},konusma:{},duyulan:{},bolumBitti:{},bolumAcildi:{},quiz:{},son:0});
   const yeniKelime=t=>({goruldu:t,duzey:0,zaman:gunBasi(t,1),zor:0,kendi:0,gorsel:0,yardim:0,sonGun:gunBasi(t)});
   let v=bos(), kayitli=true;
 
@@ -139,6 +139,7 @@ function kur(icerik,depo,saat=()=>Date.now(),rast=Math.random){
     q.yanit=true;
     let tek=false;
     if(s.asama==='kur'){tek=s.tepsi.filter(x=>!s.konan.includes(x)).length===1;s.konan.push(k);}
+    if(!q.ipucu&&s.quiz)s.dogru++;
     if(!q.ipucu&&!tek)basari(k,!!dinledi&&!v.sessiz);
     else if(v.sessiz)s.gorseldi=true;
     kaydet();
@@ -146,6 +147,7 @@ function kur(icerik,depo,saat=()=>Date.now(),rast=Math.random){
   }
   function ilerle(){
     const s=o();if(!s)return;
+    if(s.quiz){if(s.soru&&!s.soru.yanit)return;if(!sonraki())bitir();kaydet();return;}   // Quiz hep aynı uzunlukta: yardım alınan soru uzatmaz.
     if(s.zorMola){s.zorMola=null;if(!sonraki())bitir();kaydet();return;}
     if(s.soyle){if(!sonraki())bitir();kaydet();return;}
     if(s.goster){
@@ -184,6 +186,7 @@ function kur(icerik,depo,saat=()=>Date.now(),rast=Math.random){
   }
   function bitir(){
     const s=o();
+    if(s.quiz){s.asama='tekrarSon';const x=v.quiz[s.quiz]=v.quiz[s.quiz]||{kez:0,yildiz:0};x.kez++;x.yildiz=Math.max(x.yildiz,yildiz(s));return;}
     if(s.tur==='tekrar'){s.asama='tekrarSon';return;}
     sonrakiAsama();
     if(s.asama==='kapanis'){
@@ -226,10 +229,41 @@ function kur(icerik,depo,saat=()=>Date.now(),rast=Math.random){
     if(iyi&&!tekli&&!v.sessiz)q.push({t:'soyle',k:iyi});
     v.son=saat();sonraki();kaydet();return s;
   }
+  // ---------- Quiz: öğrenilenleri hatırlama durağı ----------
+  // Sorular tekrar sorularıyla aynıdır: duyduğunu iki veya üç resimden seç. Süre yok, ders kilitlemez, hep altı soru.
+  const bolumler=icerik.bolumler||[], QUIZ=6, DURAK=[3,6,9,13];
+  const quizler=bolumler.flatMap((b,i)=>[{id:'q_'+b.id,bolum:b.id,no:i},...(DURAK.includes(i+1)?[{id:'eski_'+(i+1),bolum:b.id,no:i,eski:true}]:[])]);
+  const grupTamam=g=>{const x=v.gruplar[g.id];return !!(x&&(x.bitti||x.gorselBitti));};
+  const Q=id=>quizler.find(q=>q.id===id);
+  const quizHazir=q=>gruplar.filter(g=>g.bolum===q.bolum).every(grupTamam)&&taninanlar(q).length>=QUIZ;
+  function taninanlar(q){const l=bolumler.slice(0,q.no+1).map(b=>b.id);return Object.keys(v.kelime).filter(k=>grubu[k]&&(q.eski?l.includes(grubu[k].bolum):grubu[k].bolum===q.bolum));}
+  const yildiz=s=>s.dogru>=QUIZ?3:s.dogru>=QUIZ/2?2:1;
+  // Her dersten sırayla birer kelime; zorlananlar ve uzun süredir sorulmayanlar öne gelir.
+  function dagit(l,n){
+    const d={};karistir(l).sort((a,b)=>v.kelime[b].zor-v.kelime[a].zor||v.kelime[a].sonGun-v.kelime[b].sonGun).forEach(k=>(d[grubu[k].id]=d[grubu[k].id]||[]).push(k));
+    const r=[],s=Object.values(d);while(r.length<n&&s.some(x=>x.length))for(const x of s)if(x.length&&r.length<n)r.push(x.shift());return r;
+  }
+  function quizBasla(id){
+    const q=Q(id),yarim=v.oturumlar.quiz;if(!q||!quizHazir(q))return null;
+    v.aktif='quiz';
+    if(!(yarim&&yarim.quiz===id&&yarim.asama==='hatirla')){
+      const eski=q.eski?[]:Object.keys(v.kelime).filter(k=>grubu[k]&&bolumler.findIndex(b=>b.id===grubu[k].bolum)<q.no);
+      const e=dagit(eski,2),l=karistir([...dagit(taninanlar(q),QUIZ-e.length),...e]);
+      v.oturumlar.quiz={tur:'tekrar',quiz:id,grup:grubu[l[0]].id,asama:'hatirla',tekli:false,selam:true,dogru:0,kuyruk:l.map(k=>({t:'soru',k})),soru:null,goster:null,hata:{},birakilan:[],kendi:[],yardimli:[],hatirlatilan:[],gorseldi:false,zorMola:null,sonYer:-1,kelimeler:l};
+      sonraki();
+    }
+    v.son=saat();kaydet();return o();
+  }
+  const quizYarim=id=>{const s=v.oturumlar.quiz;return !!(s&&s.quiz===id&&s.asama==='hatirla');};
+  // Yalnızca yeni bitirilen bölümün quizi önerilir; atlanırsa bir daha araya girmez, yolda durur.
+  function siradakiQuiz(){
+    const b=G(v.grup).bolum;if(konusmalar.some(c=>G(c.sonra).bolum===b&&!v.konusma[c.id]&&konusmaHazir(c)))return null;
+    return quizler.find(q=>q.bolum===b&&!v.quiz[q.id]&&quizHazir(q))||null;
+  }
   function birak(){v.aktif=null;v.son=saat();kaydet();}
   function kapat(){const a=v.aktif;if(a){delete v.oturumlar[a];v.aktif=null;}v.son=saat();kaydet();}
   function acik(){                        // Yarım kalmış ders
-    const l=Object.entries(v.oturumlar).filter(([a,s])=>s.asama!=='kapanis'&&s.asama!=='tekrarSon');
+    const l=Object.entries(v.oturumlar).filter(([a,s])=>a!=='quiz'&&s.asama!=='kapanis'&&s.asama!=='tekrarSon');
     return (l.find(([a])=>a===v.grup)||l[0]||[null])[0];
   }
   // Kendi kendine söyleme: mikrofon yok, ölçüm yok. Öğrencinin kendi beyanı dinleme başarısına karışmaz.
@@ -255,7 +289,7 @@ function kur(icerik,depo,saat=()=>Date.now(),rast=Math.random){
   const acikMi=g=>g.onkosul.every(biliyor);
   const deneyim=()=>Object.values(v.gruplar).filter(g=>g.bitti).length;     // Uygulamaya alışan öğrenciye daha kısa yönerge.
   function siradakiGrup(){return gruplar.find(g=>!(v.gruplar[g.id]&&v.gruplar[g.id].bitti)&&g.onkosul.every(biliyor))||null;}
-  function devam(a){v.aktif=a;const s=o();if(a!=='tekrar'){v.grup=a;return basla(a);}v.son=saat();kaydet();return s;}
+  function devam(a){v.aktif=a;const s=o();if(a!=='tekrar'&&a!=='quiz'){v.grup=a;return basla(a);}v.son=saat();kaydet();return s;}
   // Soru ekranına girecek bütün İngilizce daha önce tanıtılmış mı? Test ve ekran bunu denetler.
   function sizinti(){
     const s=o();if(!s)return [];
@@ -264,7 +298,7 @@ function kur(icerik,depo,saat=()=>Date.now(),rast=Math.random){
   }
   yukle();
   return {get v(){return v;},get kayitli(){return kayitli;},o,G,kelimeler,grubu,gruplar,kaydet,basla,devam,birak,kapat,ilerle,sec,yardim,kelimeGoruldu,
-    zamaniGelen,uzunAra,tekrarBasla,acik,siradakiGrup,sizinti,biliyor,asamaAc,saat,konusmalar,bolumler:icerik.bolumler||[],soyledi,soyleAc,konusmaKelime,konusmaHazir,siradakiKonusma,konusmaBitti,dinlenecek,yaziSorulari,yaziBildi,acikMi,deneyim,
+    zamaniGelen,uzunAra,tekrarBasla,acik,siradakiGrup,sizinti,biliyor,asamaAc,saat,konusmalar,bolumler,quizler,Q,quizHazir,quizBasla,quizYarim,siradakiQuiz,yildiz,QUIZ,soyledi,soyleAc,konusmaKelime,konusmaHazir,siradakiKonusma,konusmaBitti,dinlenecek,yaziSorulari,yaziBildi,acikMi,deneyim,
     ozetKelimeler(){const s=o();return s.tur==='tekrar'?s.kelimeler:G(s.grup).kelimeler.filter(w=>biliyor(w.id)).map(w=>w.id);},
     sessizMod(a){v.sessiz=!!a;kaydet();}};
 }
