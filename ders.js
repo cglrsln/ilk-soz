@@ -268,7 +268,7 @@ function kur(icerik,depo,saat=()=>Date.now(),rast=Math.random){
   }
   // Kendi kendine söyleme: mikrofon yok, ölçüm yok. Öğrencinin kendi beyanı dinleme başarısına karışmaz.
   function soyledi(hatirladi){
-    const s=o();if(!s||!s.soyle)return;const w=v.kelime[s.soyle.k];
+    const s=o();if(!s||!s.soyle||s.soyle.bitti)return;s.soyle.bitti=true;const w=v.kelime[s.soyle.k];
     w.soyle=(w.soyle||0)+1;if(hatirladi)w.soyleIyi=(w.soyleIyi||0)+1;kaydet();
   }
   function soyleAc(){const s=o();if(s&&s.soyle){s.soyle.acik=true;kaydet();}}
