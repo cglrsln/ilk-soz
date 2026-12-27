@@ -12,7 +12,7 @@ function kur(icerik,depo,saat=()=>Date.now(),rast=Math.random){
   for(const g of gruplar)for(const w of g.kelimeler){kelimeler[w.id]=w;grubu[w.id]=g;}
   const G=id=>gruplar.find(g=>g.id===id);
   const gunBasi=(t,n=0)=>{const d=new Date(t);d.setDate(d.getDate()+n);d.setHours(0,0,0,0);return d.getTime();};
-  const bos=()=>({surum:5,sesOnay:false,sessiz:false,dokundu:false,ayar:{yazi:1,sakin:false,kontrast:false,oto:true,okunus:false,cok:false},grup:gruplar[0].id,aktif:null,kelime:{},gruplar:{},oturumlar:{},konusma:{},duyulan:{},bolumBitti:{},son:0});
+  const bos=()=>({surum:5,sesOnay:false,sessiz:false,dokundu:false,ayar:{yazi:1,sakin:false,kontrast:false,oto:true,okunus:false,cok:false},grup:gruplar[0].id,aktif:null,kelime:{},gruplar:{},oturumlar:{},konusma:{},duyulan:{},bolumBitti:{},bolumAcildi:{},son:0});
   const yeniKelime=t=>({goruldu:t,duzey:0,zaman:gunBasi(t,1),zor:0,kendi:0,gorsel:0,yardim:0,sonGun:gunBasi(t)});
   let v=bos(), kayitli=true;
 

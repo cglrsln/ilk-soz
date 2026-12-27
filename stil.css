@@ -105,6 +105,11 @@ table{font-size:min(.72rem,3.4vw);border-collapse:collapse;width:100%}td,th{padd
 .kutucuk.simdi{border:4px solid var(--altin);padding:5px 5px 9px;box-shadow:0 0 20px 3px #ffc45377}.kutucuk .rozet,.adim .rozet{background:var(--yesil);color:#fff}
 .adimlar{display:flex;justify-content:center;gap:9px;margin-top:4px}.adim{position:relative;width:min(52px,13vw);aspect-ratio:1;border-radius:14px;background:var(--nane)}.adim img{width:100%;height:100%;object-fit:cover;border-radius:14px}.adim.simdi{outline:4px solid var(--altin);outline-offset:1px}.adim .rozet{width:26px;height:26px;font-size:11px;border-width:2px;top:-7px;right:-7px}
 .altIki .ikincil{flex:1 1 0;min-width:0;padding:8px 6px;font-size:min(.95rem,4.8vw)}.ters2{flex-direction:row-reverse}
-.kutular.cok{gap:9px}.cok .kutuResim{aspect-ratio:1.75}.cok .kutucuk{padding-bottom:7px}.cok .simdi{padding-bottom:5px}
+.kutular.cok{gap:9px}.cok .kutuResim{aspect-ratio:1.6}.cok .kutuResim>img{object-position:50% 22%}.cok .kutucuk{padding-bottom:7px}.cok .simdi{padding-bottom:5px}
 span.kutucuk{display:flex;align-items:center;font-weight:700}.kutucuk.yeni{box-shadow:none;border-style:dashed}.bilinen small{color:var(--yesil);font-size:min(1rem,5.4vw);font-weight:800}
 .konKapak.sayfaK{position:relative;height:min(34vh,280px);border-radius:24px;overflow:hidden}.sayfaK img{position:absolute;bottom:0;left:50%;transform:translateX(-50%);height:88%;max-width:none}
+.bolumBas p{font-size:min(1rem,5.4vw);font-weight:600;color:var(--yumusak)}
+.kapiResim{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(100%,46vh);width:min(100%,46svh)}.kapiResim img{width:100%;aspect-ratio:1.2;object-fit:cover;border-radius:22px}.kapiResim img:nth-child(3):last-child{grid-column:1/-1;width:calc(50% - 5px);justify-self:center}
+.calIk{flex:none;width:58px;height:58px;border-radius:16px;background:var(--nane);display:grid;place-items:center}.calIk .ik{width:34px;height:34px}
+.ekleAdim{list-style:none;margin:0;padding:0;display:grid;gap:12px;width:100%}.ekleAdim li{display:flex;align-items:center;gap:14px;text-align:left;background:#fff;border:1.5px solid var(--cizgi);border-radius:22px;padding:12px}.ekleAdim b{min-width:0;overflow-wrap:anywhere;font-size:min(1.05rem,5.6vw)}
+#alt>.satir{text-align:center}.ekleAdim{gap:9px}.ekleAdim li{padding:9px 12px}
