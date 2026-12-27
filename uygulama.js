@@ -34,7 +34,12 @@ const kes=k=>`<img src="${dosya(k+'-kes.webp')}" alt="" draggable="false">`;
 const enId=(k,yavas)=>`en.${k}.${yavas?'yavas':'normal'}`;
 const sessiz=()=>D.v.sessiz;
 const grup=k=>D.grubu[k], soz=k=>grup(k)&&grup(k).tur==='soz', yazili=k=>!!(grup(k)&&grup(k).yazili);
-const alisti=()=>D.deneyim()>=3;           // Uygulamaya alışan öğrenci daha kısa yönerge duyar.
+// Yönerge öğrenilene kadar n kez söylenir, sonra susar. Sayaç yalnızca cümle sonuna kadar duyulunca artar.
+const az=(id,n,ara=400)=>D.v.ayar.cok||(D.v.duyulan[id]||0)<n?[id,ara]:[];
+const heceler=m=>m.split(' ').map(x=>{const p=x.match(/[^aeıioöuü]*[aeıioöuü]+/gi);if(!p)return x;const son=x.slice(p.join('').length);
+  for(let i=1;i<p.length;i++){const c=p[i].match(/^[^aeıioöuü]*/i)[0].length;if(c>1){p[i-1]+=p[i].slice(0,c-1);p[i]=p[i].slice(c-1);}}
+  p[p.length-1]+=son;return p.join('-');}).join(' ');
+const okunusKutu=(k,acik=true)=>`<button type="button" class="okunus" data-is="okunusDinle" ${acik?'':'hidden'} aria-label="Okunuşu: ${K(k).yaklasik}. Yavaş dinlemek için dokun."><small>Okunuşu</small><b>${heceler(K(k).yaklasik)}</b></button>`;
 const uyanik=a=>{try{window.IlkSes&&window.IlkSes.uyanik&&window.IlkSes.uyanik(a);}catch{}if(a&&navigator.wakeLock)navigator.wakeLock.request('screen').then(k=>{uyanik.k=k;}).catch(()=>{});else if(!a&&uyanik.k){uyanik.k.release().catch(()=>{});uyanik.k=null;}};
 
 // ---------- Ekran çatısı ----------
@@ -64,7 +69,7 @@ function etkin(id,acik){
 }
 Ses.dinle((olay,id)=>{
   if(olay==='basla'){etkin(id,true);if(id.startsWith('en.')&&sayfa!=='soyle'){const y=$('.ingilizce');if(y)y.classList.add('acik');}}
-  if(olay==='bitti'){etkin(id,false);S.dinledi&&S.dinledi.add(id);if(id.startsWith('en.'))ingilizceBitti(id.split('.')[1]);}
+  if(olay==='bitti'){etkin(id,false);S.dinledi&&S.dinledi.add(id);if(id.startsWith('tr.')&&id.split('.').length===2&&(D.v.duyulan[id]||0)<9){D.v.duyulan[id]=(D.v.duyulan[id]||0)+1;D.kaydet();}if(id.startsWith('en.'))ingilizceBitti(id.split('.')[1]);}
   if(olay==='sus'||olay==='hata')etkin('',false);
 });
 function ingilizceBitti(k){
@@ -115,16 +120,15 @@ function ev(){
 
 // ---------- İlk dokunuş ----------
 function dokun(){
-  ekran('dokun',{ust:sadeUst(),icerik:`<div class="masa"><img class="zemin" src="${dosya('zemin-kahvalti.webp')}" alt="">
-     <button type="button" class="nesne tek parla" data-is="dokundu" aria-label="Çay bardağı. Dokun.">${kes('tea')}${svg('el','el')}</button></div>`,alt:''});
+  ekran('dokun',{ust:sadeUst(),icerik:`<button type="button" class="nesne ilkResim parla" data-is="dokundu" aria-label="Işıklı resim. Dokun.">${resim(D.gruplar[0].kelimeler[0].id)}${svg('el','el')}</button>`,alt:''});
   const d=()=>soyle(['tr.dokun_sade']);
   soyle(['tr.merhaba'],{sonra:()=>{zamanla(8000,()=>{soyle(['tr.dokun_sade'],{sonra:()=>zamanla(25000,d)});});}});
-  if(sessiz())$('#ana').insertAdjacentHTML('beforeend','<p class="satir">Çay bardağına dokun.</p>');
+  if(sessiz())$('#ana').insertAdjacentHTML('beforeend','<p class="satir">Işıklı resme dokun.</p>');
 }
 function dokundu(){
   D.v.dokundu=true;D.kaydet();
-  const b=$('.nesne');b.classList.remove('parla');b.classList.add('ziplat','buharli');b.insertAdjacentHTML('beforeend',buhar);b.disabled=true;
-  const ileri=()=>{D.basla('kahvalti');ders();};
+  const b=$('.nesne');b.classList.remove('parla');b.classList.add('ziplat');b.disabled=true;
+  const ileri=()=>{D.basla(D.gruplar[0].id);ders();};
   if(sessiz()||!D.v.ayar.oto)zamanla(900,ileri);else soyle(['tr.dokundun'],{sonra:()=>zamanla(350,ileri)});
 }
 const buhar='<svg class="buhar" aria-hidden="true" viewBox="0 0 60 60" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"><path d="M16 56c-9-13 9-19 0-34"/><path d="M31 56c-9-15 9-22 0-40"/><path d="M46 56c-9-13 9-19 0-34"/></svg>';
@@ -144,13 +148,14 @@ function ders(){
 }
 function kart(k,{okunus=false}={}){
   const w=K(k),ses=!sessiz();
-  return `<article class="kart${w.en.length>11||w.tr.length>13?' uzun':''}"><button type="button" class="foto" data-is="nesneDinle" aria-label="${w.tr} resmi.${ses?' İngilizcesini dinlemek için dokun.':''}">${resim(k)}${k==='tea'?buhar:''}</button>
+  const ok=okunus||D.v.ayar.okunus;
+  return `<article class="kart${ok?' okAcik':''}${w.en.length>11||w.tr.length>13?' uzun':''}"><button type="button" class="foto" data-is="nesneDinle" aria-label="${w.tr} resmi.${ses?' İngilizcesini dinlemek için dokun.':''}">${resim(k)}${k==='tea'?buhar:''}</button>
     ${dosyaVar(k+'.mp4')?dg('izle','İzle','oynat','izle','aria-label="Kısa videoyu izle"'):''}
-    <div class="adlar"><button type="button" class="ad" data-is="trDinle" data-dil="tr" lang="tr">${w.tr}</button><button type="button" class="ad ingilizce" data-is="enDinle" data-dil="en" lang="en-US">${w.en}</button></div>
-    <p class="okunus" ${okunus?'':'hidden'}>Yaklaşık okunuşu <b>${w.yaklasik}</b></p></article>`;
+    <div class="adlar"><button type="button" class="ad" data-is="trDinle" data-dil="tr" lang="tr">${w.tr}</button><button type="button" class="ad ingilizce${ok?' acik':''}" data-is="enDinle" data-dil="en" lang="en-US">${w.en}</button></div>
+    ${okunusKutu(k,ok)}</article>`;
 }
 const dosyaVar=n=>(window.MEDYA_LISTESI||[]).includes(n);
-const dinleSatiri=()=>sessiz()?`<div class="uclu">${dg('okunus','Okunuşu','konus','yan')}</div>`:`<div class="uclu">${dg('enDinle','Dinle','ses','yan')}${dg('yavas','Yavaş dinle','yavas','yan')}${dg('okunus','Okunuşu','konus','yan')}</div>`;
+const dinleSatiri=()=>sessiz()?'':`<div class="uclu">${dg('enDinle','Dinle','ses','yan')}${dg('yavas','Yavaş dinle','yavas','yan')}${dg('okunus','Okunuşu','konus','yan'+(D.v.ayar.okunus?' secili':''),`aria-pressed="${!!D.v.ayar.okunus}"`)}</div>`;
 
 function tanit(){
   const s=D.o(),i=+s.asama[5],w=D.G(s.grup).kelimeler[i],k=w.id;
@@ -161,8 +166,7 @@ function tanit(){
   S.k=k;S.bekleyen=true;D.kelimeGoruldu();
   if(sessiz()){$('.ingilizce').classList.add('acik');return;}
   if(denetim)denetimCal();
-  else if(alisti())soyle(['tr.'+k+'.bu',500,enId(k),1100,enId(k,true),1100,enId(k)],{sonra:()=>zamanla(25000,()=>{parlat('.ana');soyle(['tr.hazirsan']);})});
-  else soyle(['tr.'+k+'.bu',500,enId(k),700,'tr.istersen',350,enId(k),1400,'tr.hazirsan'],{sonra:()=>zamanla(25000,()=>{parlat('.ana');soyle(['tr.hazirsan']);})});
+  else soyle(['tr.'+k+'.bu',500,enId(k),900,...az('tr.istersen',2,350),enId(k,true),1000,enId(k),900,...az('tr.hazirsan',2)],{sonra:()=>zamanla(25000,()=>{parlat('.ana');soyle(['tr.hazirsan']);})});
 }
 function denetimCal(zorla){
   soyle(['tr.'+S.k+'.tanit',550,enId(S.k),700,'tr.net_mi'],{zorla,sonra:()=>zamanla(20000,()=>{parlat('.ana');soyle(['tr.net_mi']);})});
@@ -191,7 +195,7 @@ function goster(k){                    // Tek başına yeniden gösterme: ipuçl
   S.k=k;S.bekleyen=true;
   if(sessiz()){$('.ingilizce').classList.add('acik');return;}
   const bas=ilk?[s.tekli?'tr.hosgeldin_hafta':'tr.hosgeldin',400]:tekrar?[]:['tr.zor',350];s.selam=true;
-  soyle([...bas,'tr.'+k+'.bu',500,enId(k),900,enId(k,true),700,'tr.hazirsan']);
+  soyle([...bas,'tr.'+k+'.bu',500,enId(k),900,enId(k,true),700,...az('tr.hazirsan',2)]);
 }
 
 // ---------- Sorular ----------
@@ -212,17 +216,17 @@ function soru(){
   if(!ses){$('#sonuc').textContent=kurma?'Kelimeyi masada bul.':'Kelimenin resmine dokun.';}
   if(q.ipucu){ipucuGoster(true);return;}
   const once=[];
-  if(s.tur==='tekrar'&&!s.selam){once.push(s.tekli?'tr.hosgeldin_hafta':'tr.hosgeldin',450);s.selam=true;}
+  if(s.tur==='tekrar'&&!s.selam){once.push(s.tekli?'tr.hosgeldin_hafta':'tr.hosgeldin',450);s.selam=true;if(s.tekli)D.v.duyulan['tr.hangisi']=2;} // Uzun aradan sonra yönerge bir kez hatırlatılır.
   if(ilkSoru){
     const g=D.G(s.grup);
-    if(s.asama==='kur')once.push('tr.kur_'+g.tamam,500);
-    if(s.asama==='bul')once.push('tr.bul',450);
-    if(s.asama==='baska')once.push('tr.baska',450);
-  }else if(soru.yardimdan===k){once.push('tr.yardimsiz',400);}
+    if(s.asama==='kur')once.push(...az('tr.kur_'+g.tamam,2,500));
+    if(s.asama==='bul')once.push(...az('tr.bul',2));
+    if(s.asama==='baska')once.push(...az('tr.baska',2));
+  }else if(soru.yardimdan===k)once.push(...az('tr.yardimsiz',3));
   soru.yardimdan=null;
-  const son=kurma?'tr.kur_soru':ilkSoru||s.asama==='cift'?'tr.hangisi':'tr.hangi';
-  S.sorSon=son;
-  soyle(alisti()&&!ilkSoru?[...once,enId(k),500,'tr.hangi']:[...once,'tr.once',500,enId(k),500,son],{sonra:bekleyis});
+  S.sorSon=kurma?'tr.kur_soru':'tr.hangisi';
+  const yol=az(S.sorSon,kurma?1:3);            // Yönerge bilinince soru yalnızca İngilizce kelimedir.
+  soyle([...once,...az('tr.once',1),enId(k),...(yol.length?[500,...yol]:[1500,enId(k)])],{sonra:bekleyis});
 }
 function nesneDg(x,yer,tur){return `<button type="button" class="nesne ${tur} n-${x}" data-is="sec" data-k="${x}" style="--yer:${yer}" aria-label="${K(x).tr}">${kes(x)}</button>`;}
 function bekleyis(){                   // Hareketsiz kalan öğrenciye iki kez, giderek daha sade yardım.
@@ -235,7 +239,8 @@ function parlat(s){const x=$(s);if(x){x.classList.remove('dikkat');void x.offset
 function soruDinle(yavas){
   const s=D.o(),k=S.k;if(!s||!s.soru)return;
   sayaciSil();S.bekle=Math.min(S.bekle||0,1);
-  soyle(s.soru.yanit?[enId(k,yavas)]:s.soru.ipucu?['tr.'+k+'.bu',400,enId(k,yavas),400,'tr.isikli']:[enId(k,yavas),500,S.sorSon||'tr.hangi'],{zorla:true,sonra:s.soru.yanit?null:bekleyis});
+  S.basti=(S.basti||0)+1;                       // Üst üste dinleyen öğrenci takılmış olabilir: yönergeyi o zaman söyle.
+  soyle(s.soru.yanit?[enId(k,yavas)]:s.soru.ipucu?[enId(k,yavas),400,'tr.isikli']:[enId(k,yavas),...(S.basti%3?[]:[500,S.sorSon||'tr.hangi'])],{zorla:true,sonra:s.soru.yanit?null:bekleyis});
 }
 function sec(k,dugme){
   const s=D.o();if(!s||!s.soru||s.soru.yanit)return;
@@ -247,14 +252,19 @@ function sec(k,dugme){
   if(r==='isikli'){soyle(['tr.isikli'],{zorla:true});return;}
   if(!r)return;
   sayaciSil();S.bitti=true;
+  // Yönerge bitmeden kendisi bulan öğrenci ne yapacağını zaten biliyor.
+  if(r==='dogru'&&S.sorSon&&!S.dinledi.has(S.sorSon)&&(D.v.duyulan[S.sorSon]||0)<9)D.v.duyulan[S.sorSon]=(D.v.duyulan[S.sorSon]||0)+1;
   if(s.asama==='kur'&&dugme.classList.contains('tepside'))yerineGit(k,dugme);
   else dugme.classList.remove('isik');
   const b=$(`[data-k="${k}"]`);b.classList.add('dogru');b.insertAdjacentHTML('beforeend',`<i class="rozet">${svg('tamam')}</i>`);
   $$('[data-is=sec]').forEach(x=>{x.disabled=true;});
   yaz(k);if(r==='birlikte')soru.yardimdan=k;
   $('#alt').innerHTML=ana('ilerle','Devam et');
-  const bitti=s.asama==='kur'&&s.konan.length===3?[500,'tr.bitti_'+D.G(s.grup).tamam]:[];
-  soyle([...(r==='birlikte'?['tr.birlikte']:['tr.'+k+'.dogru']),350,enId(k),...bitti],{sonra:x=>{if(!x.sessiz)zamanla(900,ilerle);}});
+  const bitti=s.asama==='kur'&&s.konan.length===3?[500,...az('tr.bitti_'+D.G(s.grup).tamam,2)]:[];
+  // Sözlü "doğru bildin" yalnızca bölümün son sorusunda; diğerlerinde kısa onay sesi.
+  const ovgu=r==='dogru'&&(s.asama==='uclu'||s.tur==='tekrar')&&!s.kuyruk.length;
+  if(!sessiz()&&r==='dogru'&&!ovgu)Ses.tin();
+  soyle([...(r==='birlikte'?['tr.birlikte',350]:ovgu?['tr.'+k+'.dogru',350]:[550]),enId(k),...bitti],{sonra:x=>{if(!x.sessiz)zamanla(1000,ilerle);}});
 }
 function yaz(k){const w=K(k);$('#sonuc').innerHTML=`<b data-dil="tr">${w.tr}</b><b class="ing" data-dil="en" lang="en-US">${w.en}</b>`;}
 function yerineGit(k,dugme){           // Nesne yerine kendisi gider; sürükleme yok.
@@ -268,7 +278,7 @@ function ipucuGoster(yeniden){
   const s=D.o(),q=s.soru,k=q.k;sayaciSil();S.hazir=true;S.bekle=1;
   $$('[data-is=sec]').forEach(x=>{x.classList.toggle('isik',x.dataset.k===k);x.classList.toggle('soluk',x.dataset.k!==k);if(x.dataset.k===k&&!$('.rozet',x))x.insertAdjacentHTML('beforeend',`<i class="rozet">${svg('ipucu')}</i>`);});
   yaz(k);const y=$('[data-is=yardim]');if(y)y.hidden=true;
-  soyle(['tr.'+k+(yeniden?'.bu':'.yardim'),400,enId(k),450,'tr.isikli'],{zorla:!yeniden,sonra:bekleyis});
+  soyle(['tr.'+k+(yeniden?'.bu':'.yardim'),400,enId(k),450,...az('tr.isikli',3)],{zorla:!yeniden,sonra:bekleyis});
 }
 function ilerle(){
   D.ilerle();ders();
@@ -280,7 +290,8 @@ function mola2(){
   const s=D.o(),ids=D.G(s.grup).kelimeler.slice(0,2).map(w=>w.id),kendi=ids.every(k=>s.kendi.includes(k))||sessiz();
   ekran('mola2',{ust:dersUst(),icerik:`<h1>${kendi?'İkisini de buldun.':soz(ids[0])?'İkisine de baktık.':'İki kelimeye de baktık.'}</h1>${ikili(ids)}<p class="satir">${soz(ids[0])?'Bir tane':'Bir kelime'} daha öğrenelim mi?</p>`,
     alt:ana('ilerle','Devam et')+dg('ikisiniTekrarla','İkisini tekrarla','tekrar','ikincil')+dg('ara','Ara ver','mola','ikincil')});
-  soyle([soz(ids[0])?'tr.mola2_soz':kendi?'tr.mola2':'tr.mola2_yardim',...(alisti()?[]:[600,'tr.mola_yol'])]);
+  const m=soz(ids[0])?'tr.mola2_soz':kendi?'tr.mola2':'tr.mola2_yardim',l=[...az(m,2,600),...az('tr.mola_yol',2)];
+  const n=()=>zamanla(12000,()=>soyle([m]));if(l.length)soyle(l);else if(!sessiz())n();
 }
 function zorMola(k){
   ekran('zormola',{ust:dersUst(),icerik:`<h1>Sonra yine bakarız.</h1>${ikili([k])}<p class="satir">Acelemiz yok. İstersen biraz ara ver.</p>`,alt:ana('ilerle','Devam et')+dg('ara','Ara ver','mola','ikincil')});
@@ -294,7 +305,7 @@ function kapanis(){
     alt:ana('bitir','Bugünlük yeter','tamam')+(daha?dg('birazDaha','Biraz daha','ileri','ikincil'):yeni?dg('yeniDers','Yeni derse geç','ileri','ikincil'):dg('hepsiniDinle','Bir daha dinle','ses','ikincil'))});
   S.ids=ids;
   const o=ids.length===3&&!tekrar?[g.tur==='soz'?'tr.bugun_soz':`tr.grup.${g.id}.ozet3`,400]:tekrar?['tr.tekrar_bitti',400]:[];
-  soyle([...o,...(n&&n<4?['tr.bugun'+n,400]:[]),daha?'tr.biraz_daha':yeni?'tr.yeni_ders':'tr.yarin',400,'tr.kapanis_yol']);
+  soyle([...o,...(!o.length&&n&&n<4?['tr.bugun'+n,400]:[]),...az(daha?'tr.biraz_daha':yeni?'tr.yeni_ders':'tr.yarin',3),...az('tr.kapanis_yol',2)]);
 }
 function ara(){
   const a=D.v.aktif,s=D.o();if(!s){ev();return;}
@@ -319,7 +330,7 @@ function album(){
   ekran('album',{ust:sadeUst(),icerik:`<h1>Resimlerim</h1>${D.bolumler.map(b=>{
     const g=D.gruplar.filter(x=>x.bolum===b.id),n=g.filter(x=>v.gruplar[x.id]&&v.gruplar[x.id].bitti).length,t=g.some(x=>gelen.has(x.id));
     return `<button type="button" class="bolumKart" data-is="bolum" data-b="${b.id}"><span class="ucResim">${[g[0].kelimeler[0],g[1].kelimeler[0],g[2].kelimeler[0]].map(w=>resim(w.id)).join('')}</span><b>${b.ad}</b><small>${t?'Tekrar zamanı':n===g.length?'Tamamlandı':n?`${g.length} dersten ${n} tanesi tamam`:g.length+' ders'}</small></button>`;}).join('')}`});
-  soyle([Object.keys(v.kelime).length?'tr.bolum':'tr.grup_sec']);
+  soyle(az(Object.keys(v.kelime).length?'tr.bolum':'tr.grup_sec',2));
 }
 function bolum(b){
   const v=D.v,gelen=D.zamaniGelen(),B=D.bolumler.find(x=>x.id===b);bolum.son=b;
@@ -338,16 +349,17 @@ function soyleme(x){
   S.k=k;if(x.acik){soyleSonuc();return;}
   $('#alt').innerHTML=ana('soyledim','Söyledim, dinleyelim','ses')+dg('soyledim','Aklıma gelmedi, dinleyelim','ipucu','ikincil');
   const bas=s.tur==='tekrar'&&!s.selam?[s.tekli?'tr.hosgeldin_hafta':'tr.hosgeldin',400]:[];s.selam=true;
-  soyle([...bas,'tr.soyle',...(alisti()?[]:[600,'tr.soyle_yol'])]);
+  const yol=az('tr.soyle',2,600);soyle([...bas,...(yol.length?yol:['tr.'+k+'.ad',400]),...az('tr.soyle_yol',2)]);
 }
 function soyleSonuc(zorla){
-  $('.ingilizce').classList.add('acik');
+  $('.ingilizce').classList.add('acik');if(!$('.okunus'))$('.soyleAd').insertAdjacentHTML('afterend',okunusKutu(S.k));
   $('#alt').innerHTML=`<p class="satir">Aklına gelmiş miydi?</p>`+ana('soyleIyi','Evet, geldi','tamam')+dg('soyleOlsun','Henüz değil','tekrar','ikincil');
-  soyle([enId(S.k),900,enId(S.k,true),700,'tr.soyle_nasil'],{zorla});
+  soyle([enId(S.k),900,enId(S.k,true),700,...az('tr.soyle_nasil',2)],{zorla});
 }
 function soyleBitir(iyi){
   D.soyledi(iyi);$('#alt').innerHTML=ana('ilerle','Devam et');
-  soyle([iyi?'tr.soyle_iyi':'tr.soyle_olsun',350,enId(S.k)],{sonra:x=>{if(!x.sessiz)zamanla(800,ilerle);}});
+  if(iyi&&!sessiz())Ses.tin();
+  soyle([...(iyi?[550]:az('tr.soyle_olsun',3)),enId(S.k)],{sonra:x=>{if(!x.sessiz)zamanla(800,ilerle);}});
 }
 
 // ---------- Kısa konuşmalar ----------
@@ -359,7 +371,7 @@ function balonlar(n){return kon.c.turlar.slice(0,n).filter(t=>t.o||t.sen).slice(
 function konusma(ilk){
   const c=kon.c,t=c.turlar[kon.i];
   if(!t){konusmaSon();return;}
-  const l='tr.kon.'+c.id+'.'+kon.i,bas=ilk?['tr.kon_basla',400]:[],ust=dg('ev','Geri','geri','ust-dg')+`<span class="orta konYol"><i style="width:${Math.round(kon.i/c.turlar.length*100)}%"></i></span>`+'<span class="ust-dg bosluk"></span>';
+  const l='tr.kon.'+c.id+'.'+kon.i,bas=ilk?az('tr.kon_basla',2):[],ust=dg('ev','Geri','geri','ust-dg')+`<span class="orta konYol"><i style="width:${Math.round(kon.i/c.turlar.length*100)}%"></i></span>`+'<span class="ust-dg bosluk"></span>';
   if(t.o){
     ekran('konusma',{ust,icerik:`<div class="konKisi">${kisi(c)}</div><div class="balonlar">${balonlar(kon.i)}<div class="soz yeniSoz"><b lang="en-US" data-dil="en">${K(t.o).en}${t.soru?'?':''}</b><small hidden>${K(t.o).tr}</small></div></div><p class="satir">${t.tr}</p>`,
       alt:ana('konIleri','Devam et','ileri',sessiz()?'':'disabled data-bekle')+dg('konDinle','Bir daha dinle','ses','ikincil')});
@@ -373,7 +385,7 @@ function konusma(ilk){
   ekran('konusma',{ust,icerik:`<div class="konKisi kucukK">${kisi(c)}</div><div class="balonlar">${t.anla?'':balonlar(kon.i)}</div><p class="satir gorev">${t.tr}</p><div class="secenekler n2 yazili">${sec.map(k=>`<button type="button" class="secenek" data-is="konSec" data-k="${k}">${resim(k)}<span class="alt">${K(k).tr}</span></button>`).join('')}</div>`,
     alt:`<div class="uclu alt2">${sessiz()?'':dg('konDinle',t.anla?'Bir daha dinle':'Yeniden anlat','ses','yan')}${dg('konYardim','Yardım et','ipucu','yan')}</div>`});
   sigdir();const once=c.turlar[kon.i-1];S.liste=t.anla?[enKisi(once),500,l]:[l];
-  soyle([...bas,l,...(t.sen&&!kon.anlatildi?[400,'tr.kon_sec']:[])]);if(t.sen)kon.anlatildi=true;
+  soyle([...bas,l,...(t.sen&&!kon.anlatildi?[400,...az('tr.kon_sec',2)]:[])]);if(t.sen)kon.anlatildi=true;
 }
 // Küçük ekran veya büyük yazı: seçenekler kaydırmadan görünsün diye süsler sırayla çekilir.
 function sigdir(){
@@ -390,7 +402,8 @@ function konSec(k,b){
   if(k!==d){konYardim(b);return;}
   S.bitti=true;b.classList.remove('isik');b.classList.add('dogru');b.insertAdjacentHTML('beforeend',`<i class="rozet">${svg('tamam')}</i>`);$$('[data-is=konSec]').forEach(x=>{x.disabled=true;});
   $('#alt').innerHTML=ana('konIleri','Devam et');
-  soyle(t.sen?[enId(k),900,...(kon.soyledi?[]:['tr.kon_sen',500]),enId(k),1100]:['tr.'+k+'.dogru',350,enId(k)],{sonra:x=>{if(!x.sessiz)zamanla(700,konIleri);}});kon.soyledi=true;
+  if(!sessiz()&&t.sen)Ses.tin();
+  soyle(t.sen?[500,enId(k),900,...(kon.soyledi?[]:az('tr.kon_sen',2,500)),enId(k),1100]:['tr.'+k+'.dogru',350,enId(k)],{sonra:x=>{if(!x.sessiz)zamanla(700,konIleri);}});kon.soyledi=true;
 }
 function konusmaSon(){
   const c=kon.c;D.konusmaBitti(c.id);
@@ -408,7 +421,7 @@ function calisma(){
   const n=Object.keys(D.v.kelime).length,k=D.konusmalar.filter(c=>D.konusmaHazir(c)).length;
   const kutu=(is,ik,ad,not,acik=true)=>`<button type="button" class="calismaKart" data-is="${is}" ${acik?'':'disabled'}><span class="calIk">${svg(ik)}</span><span><b>${ad}</b><small>${not}</small></span></button>`;
   ekran('calisma',{ust:sadeUst(),icerik:`<h1>Başka çalışma</h1>${sessiz()?'':kutu('radyo','radyo','Yalnızca dinle',n>2?'Dokunmadan, arka arkaya dinle.':'Üç kelime öğrenince açılır.',n>2)}${kutu('lazim','konus','Lazım olunca','İngilizcesini telefon söylesin.')}${kutu('konusmalar','ev','Kısa konuşmalar',k?'Öğrendiğin sözlerle konuş.':'Biraz daha söz öğrenince açılır.',k>0)}${kutu('yaziCalis','yazi','Yazıları tanı',n>4?'İstersen. Dersler için gerekmez.':'Beş kelime öğrenince açılır.',n>4)}`});
-  soyle(['tr.calisma']);
+  soyle(az('tr.calisma',2));
 }
 function konusmalar(){
   ekran('konusmalar',{ust:dg('calisma','Geri','geri','ust-dg')+'<span class="orta"></span>',icerik:`<h1>Kısa konuşmalar</h1>${D.konusmalar.filter(c=>D.konusmaHazir(c)).map(c=>`<button type="button" class="calismaKart" data-is="konusma" data-g="${c.id}"><span class="calIk">${kisi(c)}</span><span><b>${c.ad}</b><small>${D.v.konusma[c.id]?'Tamamlandı. Yeniden konuşabilirsin.':'Yeni'}</small></span></button>`).join('')}`});
@@ -419,18 +432,18 @@ async function radyo(){
   const n=S;uyanik(true);S.duruyor=false;
   const goster=k=>{const d=$('#rad');if(d)d.innerHTML=`<div class="foto">${resim(k,Math.random()<.5?1:2)}</div><p class="soyleAd"><b>${K(k).tr}</b><b class="ingilizce acik" lang="en-US" data-dil="en">${K(k).en}</b></p>`;};
   goster(l[0]);const cal=async x=>{const r=await Ses.cal(x);if(S!==n)return false;if(!r.ok&&!r.kesildi)sesSorunu();return r.ok;};
-  if(!await cal(['tr.radyo',800]))return;
+  if(!await cal([...az('tr.radyo',2,800),300]))return;
   for(const k of l){goster(k);if(!await cal(['tr.'+k+'.ad',900,enId(k),2200,enId(k,true),1800,enId(k),1500]))return;}
   uyanik(false);$('#alt').innerHTML=ana('radyo','Bir daha dinle','oynat')+dg('ev','Ana ekran','ev','ikincil');
   cal(['tr.radyo_bitti']);
 }
 function lazim(){
-  ekran('lazim',{ust:dg('calisma','Geri','geri','ust-dg')+'<span class="orta"></span>',icerik:`<h1>Lazım olunca</h1><p class="satir">Söze dokun. Telefon İngilizcesini söylesin.</p>${['acil','evet','selam','anlama','nerede','rica','alisveris','hal','tanisma'].map(id=>D.G(id)).filter(Boolean).map(g=>`<h2>${g.ad}</h2>${g.kelimeler.map(w=>`<button type="button" class="calismaKart" data-is="lazimSec" data-k="${w.id}"><span class="calIk">${resim(w.id)}</span><b>${w.tr}</b></button>`).join('')}`).join('')}`});
-  soyle(['tr.lazim']);
+  ekran('lazim',{ust:dg('calisma','Geri','geri','ust-dg')+'<span class="orta"></span>',icerik:`<h1>Lazım olunca</h1><p class="satir">Söze dokun. Telefon İngilizcesini söylesin.</p>${['acil','ihtiyac','acil2','anlama','nerede','evet','selam','rica','alisveris','hal','tanisma'].map(id=>D.G(id)).filter(Boolean).map(g=>`<h2>${g.ad}</h2>${g.kelimeler.map(w=>`<button type="button" class="calismaKart" data-is="lazimSec" data-k="${w.id}"><span class="calIk">${resim(w.id)}</span><b>${w.tr}</b></button>`).join('')}`).join('')}`});
+  soyle(az('tr.lazim',2));
 }
 function lazimSec(k){
   const kay=$('#ana').scrollTop,w=K(k);
-  ekran('lazimBir',{ust:dg('lazim','Geri','geri','ust-dg')+'<span class="orta"></span>',icerik:`<div class="buyukSoz" lang="en-US">${w.en}</div><p class="satir">${w.tr}</p><div class="foto kucukF">${resim(k)}</div>`,alt:ana('lazimSoyle','İngilizcesini söyle','ses')});
+  ekran('lazimBir',{ust:dg('lazim','Geri','geri','ust-dg')+'<span class="orta"></span>',icerik:`<div class="buyukSoz" lang="en-US">${w.en}</div>${okunusKutu(k)}<p class="satir">${w.tr}</p><div class="foto kucukF">${resim(k)}</div>`,alt:ana('lazimSoyle','İngilizcesini söyle','ses')});
   S.k=k;lazim.kay=kay;soyle([enId(k)],{zorla:true});
 }
 let yz=null;
@@ -439,13 +452,13 @@ function yazi(){
   const q=yz.l[yz.i];
   if(!q){ekran('yaziSon',{ust:sadeUst(),icerik:`<h1>Yazılara baktık.</h1><div class="ikili n3">${yz.l.map(x=>x.k).slice(0,6).map(k=>`<button type="button" class="albumKart" data-is="albumDinle" data-k="${k}">${resim(k)}<span lang="en-US">${K(k).en}</span></button>`).join('')}</div>`,alt:ana('ev','Tamam','tamam')+dg('yaziCalis','Bir daha','tekrar','ikincil')});soyle(['tr.yazi_bitti']);return;}
   ekran('yazi',{ust:dg('calisma','Geri','geri','ust-dg')+noktalar(yz.i,yz.l.length)+'<span class="ust-dg bosluk"></span>',icerik:`<div class="foto orta">${resim(q.k)}</div><div class="yazilar">${q.secenek.map(k=>`<button type="button" class="yaziSec" data-is="yaziSec" data-k="${k}" lang="en-US">${K(k).en}</button>`).join('')}</div>`,alt:sessiz()?'':dg('yaziDinle','Bir daha dinle','ses','ikincil')});
-  sigdir();S.k=q.k;soyle([...(yz.i?[]:['tr.yazi',400]),enId(q.k)]);
+  sigdir();S.k=q.k;soyle([...(yz.i?[]:az('tr.yazi',2)),enId(q.k)]);
 }
 function yaziSec(k,b){
   const q=yz.l[yz.i];if(S.bitti)return;
   if(k!==q.k){S.yardim=true;b.classList.add('salla');$(`[data-k="${q.k}"]`).classList.add('isik');soyle(['tr.yazi_yardim',300,enId(q.k)],{zorla:true});return;}
   S.bitti=true;b.classList.remove('isik');b.classList.add('dogru');$$('.yaziSec').forEach(x=>{x.disabled=true;});if(!S.yardim)D.yaziBildi(k);
-  $('#alt').innerHTML=ana('yaziIleri','Devam et');soyle(['tr.yazi_dogru',300,enId(k)],{sonra:x=>{if(!x.sessiz)zamanla(900,isler.yaziIleri);}});
+  $('#alt').innerHTML=ana('yaziIleri','Devam et');if(!sessiz())Ses.tin();soyle([...az('tr.yazi_dogru',1),500,enId(k)],{sonra:x=>{if(!x.sessiz)zamanla(900,isler.yaziIleri);}});
 }
 
 // ---------- Ayarlar ----------
@@ -455,7 +468,7 @@ function ayar(){
   ekran('ayar',{ust:sadeUst(),icerik:`<h1>Ayarlar</h1>
     <section class="kutu"><h2>Sesleri dene</h2><div class="uclu">${dg('denemeTr','Türkçe','ses','yan')}${dg('denemeEn','İngilizce','ses','yan')}</div><p id="ayarSonuc" role="status"></p></section>
     <section class="kutu"><h2>Yazı boyutu</h2><div class="uclu" role="group">${[[1,'Normal'],[1.2,'Büyük'],[1.4,'Çok büyük']].map(([n,y])=>dg('yazi',y,'','yan'+(a.yazi===n?' secili':''),`data-n="${n}" aria-pressed="${a.yazi===n}"`)).join('')}</div></section>
-    <section class="kutu">${anahtar('sessiz','Resimlerle çalış',D.v.sessiz,'Ses çalmaz. Dinleme çalışması ayrıca saklanır.')}${anahtar('oto','Öğretmen kendiliğinden konuşsun',a.oto,'Ekran okuyucu kullanıyorsan kapatabilirsin.')}${anahtar('sakin','Hareketleri azalt',a.sakin)}${anahtar('kontrast','Daha belirgin renkler',a.kontrast)}</section>
+    <section class="kutu">${anahtar('sessiz','Resimlerle çalış',D.v.sessiz,'Ses çalmaz. Dinleme çalışması ayrıca saklanır.')}${anahtar('oto','Öğretmen kendiliğinden konuşsun',a.oto,'Ekran okuyucu kullanıyorsan kapatabilirsin.')}${anahtar('cok','Her seferinde anlat',a.cok,'Öğretmen ne yapacağını her soruda yeniden söyler.')}${anahtar('sakin','Hareketleri azalt',a.sakin)}${anahtar('kontrast','Daha belirgin renkler',a.kontrast)}</section>
     <details class="kutu"><summary>Kendi cümleni dinle</summary><p>Hazır cümlelerden birini dinle.</p>${[1,2,3].map(n=>dg('ornek',IC.cumleler['ornek'+n],'ses','ikincil',`data-n="${n}"`)).join('')}
       <label for="cumle">Kendi cümleni de yazabilirsin. Bu araç ilk kullanımda internetten ek ses motoru indirir. Dersler internetsiz çalışır.</label><textarea id="cumle" rows="2" maxlength="130" lang="tr" placeholder="Örneğin, bugün neler öğrendik?"></textarea>${dg('cumleDinle','Cümlemi dinle','ses','ikincil')}<p id="cumleSonuc" role="status"></p><progress id="cumleYol" max="100" hidden></progress></details>
     <details class="kutu"><summary>Sesler hakkında</summary><p>Üç ses de (Türkçe öğretmen, İngilizce öğretmen, konuşmalardaki kişi) yapay zekâ ile önceden hazırlandı ve uygulamanın içinde. İnternet veya telefonun kendi sesi gerekmez.</p><p>Türkçe öğretmen: EMA Lightning, Canberk Aslan. ONNX uyarlaması ozcancelik. Apache 2.0.</p><p>Amerikan İngilizcesi: Kokoro-82M, hexgrad. ONNX uyarlaması onnx-community. Apache 2.0.</p><p>İnsan, el ve işaret çizimleri: Microsoft Fluent Emoji, MIT. Fotoğraflar: Wikimedia Commons, kamu malı veya CC0; tam liste kaynak paketinde.</p><p>Yazdığın cümle cihazında kalır. İsteğe bağlı araç: ONNX Runtime Web 1.24.3, Microsoft, MIT.</p></details>
@@ -515,7 +528,7 @@ const isler={
     D.kaydet();gorunum();b.setAttribute('aria-checked',a==='sessiz'?D.v.sessiz:D.v.ayar[a]);},
   yazi(b){D.v.ayar.yazi=gercekD.v.ayar.yazi=+b.dataset.n;D.kaydet();gercekD.kaydet();gorunum();$$('[data-is=yazi]').forEach(x=>{x.classList.toggle('secili',x===b);x.setAttribute('aria-pressed',x===b);});},
   evResim(){const a=$('.ana');if(a.dataset.is==='konusma'){soyle(['tr.kon.'+a.dataset.g+'.ad',300,'tr.basla_yol'],{zorla:true});return;}soyle(['tr.grup.'+$('.ana').dataset.g+'.ad',300,'tr.basla_yol'],{zorla:true});},
-  basla(b){ilkDonus=false;const g=b.dataset.g;if(!D.v.dokundu&&g==='kahvalti'){dokun();return;}D.v.dokundu=true;D.basla(g);ders();},
+  basla(b){ilkDonus=false;const g=b.dataset.g;if(!D.v.dokundu&&g===D.gruplar[0].id){dokun();return;}D.v.dokundu=true;D.basla(g);ders();},
   devam(b){derseGir(b.dataset.g&&D.v.oturumlar[b.dataset.g]?b.dataset.g:D.acik());},
   devamHemen(){D.devam(S.a);ders();},devamTekrar(){ilkDonus=false;D.devam('tekrar');ders();},derseDon(){D.devam(S.a);ders();},
   tekrarla(){ilkDonus=false;if(D.tekrarBasla())ders();else ev();},birazDaha(){D.kapat();if(D.tekrarBasla(false))ders();else ev();},
@@ -528,7 +541,10 @@ const isler={
   sorunTekrar(){sorunuKapat();if(sonListe)soyle(sonListe,{zorla:true,sonra:sayfa==='soru'?bekleyis:null});},sorunResim(){sorunuKapat();D.sessizMod(true);if(D.o())ders();else ev();},
   nesneDinle(){const f=$('.foto');f.classList.remove('buharli');void f.offsetWidth;f.classList.add('buharli');if(!sessiz())soyle([enId(S.k)],{zorla:true});},
   trDinle(){soyle(['tr.'+S.k+'.ad'],{zorla:true});},enDinle(){soyle([enId(S.k)],{zorla:true});},yavas(){soyle([enId(S.k,true)],{zorla:true});},
-  okunus(){$('.okunus').hidden=false;soyle(['tr.'+S.k+'.ipucu',400,enId(S.k),500,enId(S.k,true)],{zorla:true});},
+  okunus(b){                             // Bir kez açılınca sonraki kelimelerde de açık kalır.
+    const o=$('.okunus'),acik=o.hidden;o.hidden=!acik;$('.kart').classList.toggle('okAcik',acik);if(acik)$('.ingilizce').classList.add('acik');D.v.ayar.okunus=acik;D.kaydet();b.classList.toggle('secili',acik);b.setAttribute('aria-pressed',acik);
+    if(acik){o.scrollIntoView({block:'nearest'});soyle(['tr.'+S.k+'.ipucu',400,enId(S.k),500,enId(S.k,true)],{zorla:true});}},
+  okunusDinle(){if(!sessiz())soyle([enId(S.k,true)],{zorla:true});},
   async izle(){
     const f=$('.foto'),e=$('video',f);if(e)e.remove();
     const v=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('aria-hidden','true');
@@ -538,7 +554,7 @@ const isler={
   ikisiniTekrarla(){D.asamaAc('cift');ders();},bitir(){D.kapat();ev();},
   hepsiniDinle(){soyle(S.ids.flatMap(k=>['tr.'+k+'.ad',350,enId(k),700]),{zorla:true});},
   albumDinle(b){const k=b.dataset.k;b.classList.remove('dikkat');void b.offsetWidth;b.classList.add('dikkat');soyle(['tr.'+k+'.ad',350,enId(k)],{zorla:true});},
-  denemeTr(){ayarSes(['tr.ornek1'],'Türkçe ses çaldı.');},denemeEn(){ayarSes(['en.tea.normal',500,'en.milk.normal',500,'en.bread.normal'],'İngilizce ses çaldı.');},
+  denemeTr(){ayarSes(['tr.ornek1'],'Türkçe ses çaldı.');},denemeEn(){ayarSes(['en.hello.normal',500,'en.water.normal'],'İngilizce ses çaldı.');},
   ornek(b){ayarSes(['tr.ornek'+b.dataset.n],'');},cumleDinle,
   denemeOdasi:denemeAc,denemeKapat(){D=gercekD;deneme=null;ev();},dAc(b){dAc(b.dataset.a);},dGun(b){deneme.gun+=+b.dataset.n;denemeOdasi();},
   dHepsi(){D.gruplar.forEach(g=>{ogret(g.id);D.v.gruplar[g.id]=D.v.gruplar[g.id]||{bitti:1,gorselBitti:0};});D.kaydet();denemeOdasi();},dKon(b){D.gruplar.forEach(g=>ogret(g.id));konusmaBasla(b.dataset.g);},

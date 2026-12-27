@@ -6,13 +6,13 @@ const ASAMALAR=['tanit0','tanit1','cift','mola2','tanit2','uclu','kur','bul','ba
 const SAHNE=['kur','bul'], SORULU=['cift','uclu','kur','bul','baska','soyle'];
 // Bardak ile içindeki sıvı aynı soruda karışmasın.
 const KARISIR=[['glass','milk'],['glass','tea'],['glass','water'],['woman','mother'],['man','father'],['child','baby'],['tea','tea_p'],['water','water_p'],['coffee','coffee_p'],
-  ['cat','two_cats'],['cat','three_cats'],['dog','two_dogs'],['apple','red_apple'],['apple','green_apple'],['bag','red_bag'],['hotel','where_hotel'],['bank','where_bank'],['restroom','where_restroom'],['doctor','medicine'],['doctor','hospital'],['two','two_cats'],['red','red_apple']];
+  ['cat','two_cats'],['cat','three_cats'],['dog','two_dogs'],['apple','red_apple'],['apple','green_apple'],['bag','red_bag'],['hotel','where_hotel'],['bank','where_bank'],['restroom','where_restroom'],['doctor','medicine'],['doctor','hospital'],['two','two_cats'],['red','red_apple'],['doctor','need_doctor'],['sick','need_doctor'],['water','thirsty'],['drink','thirsty'],['eat','hungry'],['ambulance','hospital'],['ambulance','help']];
 function kur(icerik,depo,saat=()=>Date.now(),rast=Math.random){
   const gruplar=icerik.gruplar, konusmalar=icerik.konusmalar||[], kelimeler={}, grubu={};
   for(const g of gruplar)for(const w of g.kelimeler){kelimeler[w.id]=w;grubu[w.id]=g;}
   const G=id=>gruplar.find(g=>g.id===id);
   const gunBasi=(t,n=0)=>{const d=new Date(t);d.setDate(d.getDate()+n);d.setHours(0,0,0,0);return d.getTime();};
-  const bos=()=>({surum:5,sesOnay:false,sessiz:false,dokundu:false,ayar:{yazi:1,sakin:false,kontrast:false,oto:true},grup:gruplar[0].id,aktif:null,kelime:{},gruplar:{},oturumlar:{},konusma:{},son:0});
+  const bos=()=>({surum:5,sesOnay:false,sessiz:false,dokundu:false,ayar:{yazi:1,sakin:false,kontrast:false,oto:true,okunus:false,cok:false},grup:gruplar[0].id,aktif:null,kelime:{},gruplar:{},oturumlar:{},konusma:{},duyulan:{},son:0});
   const yeniKelime=t=>({goruldu:t,duzey:0,zaman:gunBasi(t,1),zor:0,kendi:0,gorsel:0,yardim:0,sonGun:gunBasi(t)});
   let v=bos(), kayitli=true;
 

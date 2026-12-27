@@ -85,8 +85,15 @@ window.Ses=(function(){
     }
     odak(false);haber('son');return {ok:true,kesildi:false,dinlenen};
   }
+  // Doğru cevapta söz yerine kısa ve yumuşak iki nota.
+  function tin(){
+    try{
+      if(!ctx||ctx.state!=='running')return;const t=ctx.currentTime;
+      [[660,0],[880,.11]].forEach(([f,a])=>{const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;g.gain.setValueAtTime(0,t+a);g.gain.linearRampToValueAtTime(.09,t+a+.015);g.gain.exponentialRampToValueAtTime(.0008,t+a+.32);o.connect(g);g.connect(ctx.destination);o.start(t+a);o.stop(t+a+.34);});
+    }catch{}
+  }
   window.addEventListener('pagehide',sus);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)return;sus();try{if(ctx&&ctx.state==='running')ctx.suspend();}catch{}});
   window.sesKes=sus;                     // Android: telefon çaldığında ses odağı kaybolur.
-  return {cal,sus,ac,dil,dinle:f=>dinleyen.add(f),get calan(){return !!suan||!!bekleme;}};
+  return {cal,sus,ac,dil,tin,dinle:f=>dinleyen.add(f),get calan(){return !!suan||!!bekleme;}};
 })();
