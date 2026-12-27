@@ -22,6 +22,7 @@ const ikon={
  yardim:'<circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.600 2.600 0 1 1 3.700 2.400c-.8.400-1.200.900-1.200 1.800M12 17h.01"/>',
  yildiz:'<path d="M12 2.800l2.800 5.900 6.500.900-4.800 4.500 1.200 6.500L12 17.400l-5.700 3.200 1.200-6.500L2.700 9.600l6.500-.900z" fill="currentColor"/>',kilit:'<rect x="5" y="11" width="14" height="10" rx="2.500"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',konum:'<path d="M12 21s7-6.500 7-11.500a7 7 0 1 0-14 0C5 14.500 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.400"/>',
  sessiz:'<path d="M3 9h4l5-4v14l-5-4H3zM17 9l5 6M22 9l-5 6"/>',konus:'<path d="M4 5h16v11H11l-5 4v-4H4zM8 9h8M8 12h5"/>',
+ sayi:'<path d="M4 8l3-2v12M11 9a3 3 0 0 1 6 0c0 3-6 5-6 9h6M20 7v0"/>',ampul:'<path d="M9 18h6M10 21h4M8.500 15c-1.700-1.300-2.500-3-2.500-5a6 6 0 1 1 12 0c0 2-.8 3.700-2.500 5z"/><path d="M12 15v-4"/>',kulak:'<path d="M7 9a5.500 5.500 0 1 1 11 0c0 4-4 4.500-4 8a3 3 0 0 1-5.500 1.500"/><path d="M10 9.500a2.500 2.500 0 1 1 4 2c-.8.6-1.500 1-1.500 2"/>',kitap:'<path d="M12 6c-2-1.500-5-2-9-2v14c4 0 7 .5 9 2 2-1.500 5-2 9-2V4c-4 0-7 .5-9 2zM12 6v14"/>',dizi:'<rect x="2.500" y="8" width="5.500" height="8" rx="1.500"/><rect x="9.300" y="8" width="5.500" height="8" rx="1.500"/><rect x="16" y="8" width="5.500" height="8" rx="1.500"/>',harf:'<path d="M3 18 7.500 6 12 18M4.500 14h6M15 6v12M15 6h3a3 3 0 0 1 0 6h-3 3.500a3 3 0 0 1 0 6H15"/>',ara:'<circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.500 15.500 5 5"/>',kupa:'<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4c0 3 1 5 3.500 5M17 6h3c0 3-1 5-3.500 5M12 14v4M8 21h8M9.500 18h5"/>',kalp:'<path d="M12 20S3.500 15 3.500 8.800A4.600 4.600 0 0 1 12 6.500a4.600 4.600 0 0 1 8.500 2.300C20.500 15 12 20 12 20z"/>',ok:'<path d="m9 5 7 7-7 7"/>',
  el:'<path d="M9 11V4.500a1.700 1.700 0 0 1 3.400 0V10l5 1.200c1.700.4 2.600 1.700 2.300 3.400l-.8 4c-.3 1.500-1.300 2.400-2.900 2.400h-4c-1.200 0-2-.4-2.700-1.400L5.500 14.500c-.9-1.400.9-2.900 2.200-1.700L9 14z" fill="#fff"/>'
 };
 const svg=(n,c='')=>`<svg class="ik ${c}" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round">${ikon[n]}</svg>`;
@@ -41,7 +42,7 @@ const az=(id,n,ara=400)=>D.v.ayar.cok||(D.v.duyulan[id]||0)<n?[id,ara]:[];
 const heceler=m=>m.split(' ').map(x=>{const p=x.match(/[^aeıioöuü]*[aeıioöuü]+/gi);if(!p)return x;const son=x.slice(p.join('').length);
   for(let i=1;i<p.length;i++){const c=p[i].match(/^[^aeıioöuü]*/i)[0].length;if(c>1){p[i-1]+=p[i].slice(0,c-1);p[i]=p[i].slice(c-1);}}
   p[p.length-1]+=son;return p.join('-');}).join(' ');
-const okunusKutu=(k,acik=true)=>`<button type="button" class="okunus" data-is="okunusDinle" ${acik?'':'hidden'} aria-label="Okunuşu: ${K(k).yaklasik}. Yavaş dinlemek için dokun."><small>Okunuşu</small><b>${heceler(K(k).yaklasik)}</b></button>`;
+const okunusKutu=(k,acik=true)=>`<button type="button" class="okunus" data-is="okunusDinle" ${acik?'':'hidden'} aria-label="Okunuşu: ${K(k).yaklasik}. Yavaş dinlemek için dokun."><small>Okunuşu</small><b>${heceler(K(k).yaklasik).split(' ').map(x=>`<span>${x}</span>`).join(' ')}</b></button>`;
 const uyanik=a=>{try{window.IlkSes&&window.IlkSes.uyanik&&window.IlkSes.uyanik(a);}catch{}if(a&&navigator.wakeLock)navigator.wakeLock.request('screen').then(k=>{uyanik.k=k;}).catch(()=>{});else if(!a&&uyanik.k){uyanik.k.release().catch(()=>{});uyanik.k=null;}};
 
 // ---------- Ekran çatısı ----------
@@ -69,8 +70,9 @@ function etkin(id,acik){
   if(!acik)return;
   $$(Ses.dil(id)==='en'?'[data-dil=en]':'[data-dil=tr]').forEach(x=>x.classList.add('vurgu'));
 }
+let sesBasladi=null;
 Ses.dinle((olay,id)=>{
-  if(olay==='basla'){etkin(id,true);if(id.startsWith('en.')&&sayfa!=='soyle'){const y=$('.ingilizce');if(y)y.classList.add('acik');}}
+  if(olay==='basla'){etkin(id,true);if(sesBasladi)sesBasladi(id);if(id.startsWith('en.')&&sayfa!=='soyle'){const y=$('.ingilizce');if(y)y.classList.add('acik');}}
   if(olay==='bitti'){etkin(id,false);S.dinledi&&S.dinledi.add(id);if(id.startsWith('tr.')&&id.split('.').length===2&&(D.v.duyulan[id]||0)<9){D.v.duyulan[id]=(D.v.duyulan[id]||0)+1;D.kaydet();}if(id.startsWith('en.'))ingilizceBitti(id.split('.')[1]);}
   if(olay==='sus'||olay==='hata')etkin('',false);
 });
@@ -107,35 +109,36 @@ const adimlar=(b,simdi)=>`<div class="adimlar" role="img" aria-label="${bolumNo(
 const v_kon=c=>!!D.v.konusma[c.id];
 function ev(){
   if(D.v.aktif)D.birak();
-  const v=D.v,acik=D.acik(),gelen=D.zamaniGelen(),sirada=D.siradakiGrup(),kon=D.siradakiKonusma(),quiz=kon?null:D.siradakiQuiz();
+  const v=D.v,acik=D.acik(),gelen=D.zamaniGelen(),sirada=D.siradakiGrup(),kose=D.siradakiKose(),kon=kose?null:D.siradakiKonusma(),quiz=kose||kon?null:D.siradakiQuiz();
   let is,yazi,ik='oynat',g,ust='',ikinci='';
   if(acik&&acik!=='tekrar'){is='devam';yazi='Devam et';g=D.G(acik);ust='Kaldığın yer';if(gelen.length&&!D.uzunAra())ikinci=dg('tekrarla','Tekrar et','tekrar','ikincil');
     if(D.uzunAra()&&gelen.length){is='tekrarla';yazi='Tekrar et';ik='tekrar';g=D.grubu[gelen[0]];ust='Tanıdık bir kelime';ikinci=dg('devam','Derse devam et','oynat','ikincil');}}
   else if(acik==='tekrar'){is='devamTekrar';yazi='Devam et';g=D.G(v.oturumlar.tekrar.grup);ust='Tekrar';}
   else if(gelen.length){is='tekrarla';yazi='Tekrar et';ik='tekrar';g=D.grubu[gelen[0]];ust='Tekrar zamanı';}
+  else if(kose){is='koseBasla';yazi='Bakalım';g=D.G(kose.sonra);ust=kose.tur==='ses'?'Ses köşesi':'Küçük bir sır';if(sirada)ikinci=dg('basla','Yeni derse geç','oynat','ikincil',`data-g="${sirada.id}"`);}
   else if(kon){is='konusma';yazi='Konuşmaya başla';g=D.G(kon.sonra);ust='Kısa konuşma';}
   else if(quiz){is='quizAc';yazi='Teste başla';ik='yildiz';g=bolumGrup(quiz.bolum)[0];ust='Test zamanı';if(sirada)ikinci=dg('basla','Yeni derse geç','oynat','ikincil',`data-g="${sirada.id}"`);}
   else if(sirada){is='basla';yazi='Başla';g=sirada;ust='';}
   else{is='basla';yazi='Yeniden dinle';ik='tekrar';g=D.G(v.grup);ust='Hepsini tamamladın';}
   const ilk=!Object.keys(v.kelime).length&&!v.dokundu;
   const bitti=v.gruplar[v.grup]&&v.gruplar[v.grup].bitti&&!gelen.length&&!acik;
-  const kk=is==='konusma'?kon:null,qq=is==='quizAc'?quiz:null,B=D.bolumler.find(b=>b.id===g.bolum);
-  const tamam=bitti&&sirada&&!kon&&!quiz,ad=kk?kk.ad:qq?'Neler hatırlıyorsun?':g.ad;if(tamam)yazi='Yeni ders';
+  const kk=is==='konusma'?kon:null,qq=is==='quizAc'?quiz:null,ss=is==='koseBasla'?kose:null,B=D.bolumler.find(b=>b.id===g.bolum);
+  const tamam=bitti&&sirada&&!kon&&!quiz&&!ss,ad=ss?ss.ad:kk?kk.ad:qq?'Neler hatırlıyorsun?':g.ad;if(tamam)yazi='Yeni ders';
   ekran('ev',{ust:logo+`<span class="ustIki">${dg('yardimEv','Yardım','yardim','ust-dg sade')}${dg('ayar','Ayarlar','ayar','ust-dg sade')}</span>`,
-    icerik:`<article class="kapak"><button type="button" class="sahneDg" data-is="evResim" aria-label="${ad}. ${yazi}.">${kk?`<span class="konKapak">${kisi(kk)}</span>`:qq?quizResim(qq):kapakResim(g)}</button>
-      <div class="kapakYazi">${tamam?`<span class="etiket tamamEt">${svg('tamam')}Bugünlük tamam</span>`:`<span class="etiket">${ust||bolumNo(B.id)+'. bölüm · '+B.ad}</span>`}<h1>${ad}</h1>${ilk?'':adimlar(B.id,(kk||qq||g).id)}${ana(is,yazi,ik,`data-g="${(kk||qq||g).id}"`)}${ikinci}</div></article>${ilk?'':evKutulari()}${v.sessiz&&ilk?'<p class="not">Resimlerle çalışıyorsun. Ses kapalı.</p>':''}${D.kayitli?'':'<p class="not">Bu cihazda ilerleme kaydedilemiyor.</p>'}`,
+    icerik:`<article class="kapak"><button type="button" class="sahneDg" data-is="evResim" aria-label="${ad}. ${yazi}.">${kk?`<span class="konKapak">${kisi(kk)}</span>`:qq?quizResim(qq):ss?`<span class="konKapak">${A.sirResim(ss)}</span>`:kapakResim(g)}</button>
+      <div class="kapakYazi">${tamam?`<span class="etiket tamamEt">${svg('tamam')}Bugünlük tamam</span>`:`<span class="etiket">${ust||bolumNo(B.id)+'. bölüm · '+B.ad}</span>`}<h1>${ad}</h1>${ilk?'':adimlar(B.id,(kk||qq||g).id)}${ana(is,yazi,ik,`data-g="${(ss||kk||qq||g).id}"`)}${ikinci}</div></article>${ilk?'':`<button type="button" class="haftaDg" data-is="basardim" aria-label="Başardıklarım">${A.haftaSerit()}${svg('kupa')}</button>`+evKutulari()}${v.sessiz&&ilk?'<p class="not">Resimlerle çalışıyorsun. Ses kapalı.</p>':''}${D.kayitli?'':'<p class="not">Bu cihazda ilerleme kaydedilemiyor.</p>'}`,
     alt:eklenebilir()&&(ilk?elma:!elma&&bitti)?dg('telefonaEkle','Telefonuma ekle','resim','ikincil'):'',sinif:'ev'+(ilk?' ilk':'')+(ikinci?' iki':'')});
 }
 // Dört kutunun yeri hiç değişmez; henüz açılmayan kutu yerinde durur ve ne zaman açılacağını söyler.
 function evKutulari(){
-  const n=Object.keys(D.v.kelime).length,k=D.konusmalar.some(c=>D.konusmaHazir(c));
+  const n=Object.keys(D.v.kelime).length;
   const kutu=(is,ik,ad,renk,acik=true,not='')=>`<button type="button" class="evKutu r-${renk}" data-is="${is}" ${acik?'':'disabled'}><span class="evIk">${svg(ik)}</span><span class="evAd"><b>${ad}</b>${acik?'':`<small>${not}</small>`}</span></button>`;
-  return `<nav class="evKutular" aria-label="Diğer çalışmalar">${kutu('lazim','konus','Lazım olunca','kiremit')}${kutu('radyo','radyo','Yalnızca dinle','mavi',n>2&&!sessiz(),sessiz()?'Ses kapalı':'Üç kelime sonra')}${kutu('bolumler','album','Bölümler','yesil')}${kutu('calisma','yazi','Konuş ve oku','altin',k||n>4,'Biraz sonra')}</nav>`;
+  return `<nav class="evKutular" aria-label="Diğer çalışmalar">${kutu('lazim','konus','Lazım olunca','kiremit')}${kutu('radyo','radyo','Yalnızca dinle','mavi',n>2&&!sessiz(),sessiz()?'Ses kapalı':'Üç kelime sonra')}${kutu('bolumler','album','Bölümler','yesil')}${kutu('calisma','kitap','Çalışmalar','altin')}</nav>`;
 }
 // Yardım: öğretmen ana ekranı sırayla gezdirir. Anlatılan yer ışıklanır, cümle ekranda da yazar.
 function yardimEv(){
   yardimKapat();
-  const l=[['ev_basla','.kapakYazi .ana'],['ev_lazim','[data-is=lazim]'],['ev_dinle','[data-is=radyo]'],['ev_bolumler','[data-is=bolumler]'],['ev_calisma','[data-is=calisma]']].filter(([,x])=>$(x)&&!$(x).disabled);
+  const l=[['ev_basla','.kapakYazi .ana'],['ev_lazim','[data-is=lazim]'],['ev_dinle','[data-is=radyo]'],['ev_bolumler','[data-is=bolumler]'],['ev_calisma','[data-is=calisma]'],['ev_hafta','.haftaDg']].filter(([,x])=>$(x)&&!$(x).disabled&&$(x).offsetParent);
   const kutu=document.createElement('div');kutu.id='anlat';kutu.innerHTML=`<p role="status"></p>${dg('yardimKapat','Kapat','tamam','ikincil')}`;$('#kabuk').append(kutu);
   const adim=i=>{
     if(!kutu.isConnected)return;$$('.anlatilan').forEach(x=>x.classList.remove('anlatilan'));
@@ -165,11 +168,11 @@ const buhar='<svg class="buhar" aria-hidden="true" viewBox="0 0 60 60" fill="non
 // ---------- Geri ----------
 // Geri her yerde bir önceki adıma döner. Derste bakılan kelimeler sırayla geri açılır; ilk adımda öğrencinin geldiği yere çıkılır.
 let gelis=['ev',''],gecmis=[];
-const KOKLER=['ev','bolum','dersSayfasi','konSayfasi','quizSayfasi','konusmalar','deneme'],YOLDAN=['bolum','dersSayfasi','konSayfasi','quizSayfasi'];
+const KOKLER=['ev','bolum','dersSayfasi','konSayfasi','quizSayfasi','konusmalar','koseListe','deneme'],YOLDAN=['bolum','dersSayfasi','konSayfasi','quizSayfasi'];
 function gelisYaz(b){if(!KOKLER.includes(sayfa))return;gelis=[sayfa,sayfa==='bolum'?b.dataset.a||'':YOLDAN.includes(sayfa)?bolum.yer:''];gecmis=[];}
 function cik(){
   const [p,x]=gelis;if(D.v.aktif)D.birak();
-  if(p==='bolum'){bolum.yer=x;bolum(null,true);}
+  if(p==='bolum'){bolum.yer=x;bolum(null,true);}else if(p==='koseListe')isler[A.kose&&A.kose.q.tur==='ses'?'sesler':'sirlar']();
   else if(p==='konusmalar')konusmalar();else if(p==='deneme'&&deneme)denemeOdasi();
   else if(YOLDAN.includes(p)&&x)({d:dersSayfasi,k:konSayfasi,q:quizSayfasi})[x[0]](x.slice(2));
   else ev();
@@ -354,7 +357,7 @@ function zorMola(k){
 }
 function kapanis(){
   const s=D.o(),ids=D.ozetKelimeler(),n=Math.min(5,s.kendi.length),g=D.G(s.grup),tekrar=s.tur==='tekrar',sayi=['','bir','iki','üç','dört','beş'][n];
-  const daha=tekrar&&D.zamaniGelen().length>0,yeni=tekrar&&!daha&&!s.tekli&&!D.acik()&&(D.siradakiKonusma()||D.siradakiGrup());
+  const daha=tekrar&&D.zamaniGelen().length>0,yeni=tekrar&&!daha&&!s.tekli&&!D.acik()&&(D.siradakiKose()||D.siradakiKonusma()||D.siradakiGrup());
   const govde=tekrar||!g.tamam?ikili(ids):`<div class="masa z-${g.zemin}"><img class="zemin" src="${dosya('zemin-'+g.zemin+'.webp')}" alt="">${g.kelimeler.map((w,i)=>`<button type="button" class="nesne masada n-${w.id}" data-is="albumDinle" data-k="${w.id}" style="--yer:${i}" aria-label="${w.tr}. Dinlemek için dokun.">${kes(w.id)}</button>`).join('')}</div><div class="kelimeSerit">${ids.map(k=>`<span><b>${K(k).tr}</b><i lang="en-US">${K(k).en}</i></span>`).join('')}</div>`;
   ekran('kapanis',{ust:'<span class="orta"></span>',icerik:`<h1>${sessiz()||s.gorseldi?'Resimlerle çalıştın.':n?`Bugün ${sayi} kelimeyi kendin buldun.`:'Bugünkü çalışma bitti.'}</h1>${govde}<p class="satir">${sessiz()||s.gorseldi?'İstersen sesleri açıp dinleyerek de dene.':'Dinlemek için resme dokun.'}</p>`,
     alt:ana('bitir','Bugünlük yeter','tamam')+(daha?dg('birazDaha','Biraz daha','ileri','ikincil'):yeni?dg('yeniDers','Yeni derse geç','ileri','ikincil'):dg('hepsiniDinle','Bir daha dinle','ses','ikincil'))});
@@ -384,9 +387,9 @@ function karsila(a){                   // Uygulama kapanıp açıldıktan sonra 
 // Ders ve konuşma aynı adı taşıyabilir (tanisma); durak anahtarı bu yüzden türüyle başlar: d ders, k konuşma, q quiz.
 function siradakiDurak(){
   const a=D.acik();if(a&&a!=='tekrar')return 'd:'+a;
-  const c=D.siradakiKonusma(),q=c?null:D.siradakiQuiz(),g=D.siradakiGrup();return c?'k:'+c.id:q?'q:'+q.id:g?'d:'+g.id:'';
+  const s=D.siradakiKose(),c=D.siradakiKonusma(),q=c?null:D.siradakiQuiz(),g=D.siradakiGrup();return s?'s:'+s.id:c?'k:'+c.id:q?'q:'+q.id:g?'d:'+g.id:'';
 }
-function simdikiBolum(){const x=siradakiDurak(),id=x.slice(2);return x[0]==='q'?D.Q(id).bolum:(x[0]==='k'?D.G(D.konusmalar.find(c=>c.id===id).sonra):D.G(id)||D.G(D.v.grup)).bolum;}
+function simdikiBolum(){const x=siradakiDurak(),id=x.slice(2);if(x[0]==='s')return D.G(D.koseler.find(q=>q.id===id).sonra).bolum;return x[0]==='q'?D.Q(id).bolum:(x[0]==='k'?D.G(D.konusmalar.find(c=>c.id===id).sonra):D.G(id)||D.G(D.v.grup)).bolum;}
 const yildizlar=(n,c='')=>`<span class="yildizlar ${c}" role="img" aria-label="Üç yıldızdan ${n}">${[1,2,3].map(i=>`<svg class="${i<=n?'dolu':''}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500l2.900 6.100 6.700.900-4.900 4.600 1.200 6.700L12 17.600l-5.900 3.200 1.200-6.700L2.400 9.500l6.700-.900z"/></svg>`).join('')}</span>`;
 const quizAd=q=>q.eski?'Eskileri hatırla':'Test';
 const quizResim=q=>`<span class="quizYuz${q.eski?' eski':''}"><img src="${dosya(q.eski?'rozet-kupa.webp':'rozet-test.webp')}" alt="" draggable="false"></span>`;
@@ -403,17 +406,18 @@ function bolum(b,sessizce){
     p.unshift([l[0].tamam||l[0].a===simdi,`M50 ${n*100+40}C50 ${n*100-10} 22 ${n*100+10} 22 ${Y(0)}`]);p.push([l[n-1].tamam,`M${X(n-1)} 50C${X(n-1)} 5 50 20 50 -14`]);   // Bölüm adından gelir, manzaraya çıkar.
     return `<svg class="yolCizgi" aria-hidden="true" viewBox="0 0 100 ${l.length*100}" preserveAspectRatio="none">${['kenar','yuz','orta'].map(k=>p.map(([t,d])=>`<path class="${k}${t?' gecti':''}" d="${d}"/>`).join('')).join('')}</svg>`;};
   ekran('bolum',{ust:dg('geri','Geri','geri','ust-dg')+dg('yerimeDon','Yerime dön','konum','ust-dg'),icerik:D.bolumler.map((B,n)=>{
-    const G=bolumGrup(B.id),l=[...G.map(g=>{const t=dersTamam(g),y=yarim===g.id;return {id:g.id,a:'d:'+g.id,is:'d:'+g.id===simdi?(y?'devam':'basla'):'dersAc',ad:g.ad,gorsel:resim(g.kelimeler[0].id),tamam:t,yarim:y,kilit:!t&&!y&&!D.acikMi(g),not:y?'Yarım kaldı':t&&g.kelimeler.some(w=>gelen.includes(w.id))?'Tekrar zamanı':''};}),
+    const G=bolumGrup(B.id),l=[...G.flatMap(g=>[g,...D.koseler.filter(q=>q.sonra===g.id)]).map(g=>{if(g.adimlar){const h=D.koseHazir(g),t=!!D.v.kose[g.id];return {id:h?g.id:g.sonra,a:'s:'+g.id,is:h?'koseBasla':'dersAc',ad:g.ad,gorsel:A.sirResim(g),tamam:t,kilit:!h&&!t,not:g.tur==='ses'?'Ses köşesi':'Küçük sır',sinif:'sirD'};}const t=dersTamam(g),y=yarim===g.id;return {id:g.id,a:'d:'+g.id,is:'d:'+g.id===simdi?(y?'devam':'basla'):'dersAc',ad:g.ad,gorsel:resim(g.kelimeler[0].id),tamam:t,yarim:y,kilit:!t&&!y&&!D.acikMi(g),not:y?'Yarım kaldı':t&&g.kelimeler.some(w=>gelen.includes(w.id))?'Tekrar zamanı':''};}),
       ...bolumKon(B.id).map(c=>({id:c.id,a:'k:'+c.id,is:'k:'+c.id===simdi?'konusma':'konAc',ad:c.ad,gorsel:`<span class="konResim">${kisi(c)}</span>`,tamam:v_kon(c),kilit:!v_kon(c)&&!D.konusmaHazir(c),not:'Kısa konuşma'})),
       ...D.quizler.filter(q=>q.bolum===B.id).map(q=>{const x=D.v.quiz[q.id];return {id:q.id,a:'q:'+q.id,is:'quizAc',ad:quizAd(q),gorsel:quizResim(q),tamam:!!x,yildiz:x?x.yildiz:0,yarim:D.quizYarim(q.id),kilit:!x&&!D.quizHazir(q),not:x?'':D.quizYarim(q.id)?'Yarım kaldı':q.eski?'Bütün eski sözlerden':'Bu bölümden altı soru',sinif:'quizD'};})];
     const biten=l.filter(x=>x.tamam).length,sus=SUS[n%SUS.length];
-    return `<section class="yolBolum" data-b="${B.id}" style="--z:${ZEMIN[n]};--o:${ZEMIN[n+1]||ZEMIN[n]}" aria-label="${n+1}. bölüm, ${B.ad}"><img class="manzara" src="${dosya('manzara-'+B.id+'.webp')}" alt="" draggable="false"><div class="duraklar" style="--n:${l.length}">${cizgi(l)}${l.slice(1).map((_,i)=>`<img class="sus ${(l.length-i)%2?'susSag':'susSol'}" style="--i:${i+1}" src="${dosya('sus-'+sus[i%sus.length]+'.webp')}" alt="" draggable="false">`).join('')}${l.map(durak).reverse().join('')}</div><header class="yolBas"><span class="yolNo">${n+1}. bölüm</span><h2>${B.ad}</h2><div class="yolSayac${biten===l.length?' bitti':''}" role="img" aria-label="${l.length} duraktan ${biten} tanesi tamam"><i><u style="width:${biten/l.length*100}%"></u></i><b>${biten===l.length?svg('tamam'):biten+' / '+l.length}</b></div>${G.some(g=>g.kelimeler.some(w=>D.biliyor(w.id)))?dg('bolumSon','Öğrendiklerim','album','yolAlbum',`data-b="${B.id}"`):`<p>${amac(B.id)}</p>`}</header></section>`;}).reverse().join('')});
+    return `<section class="yolBolum" data-b="${B.id}" style="--z:${ZEMIN[B.id]};--o:${ZEMIN[(D.bolumler[n+1]||B).id]}" aria-label="${n+1}. bölüm, ${B.ad}"><img class="manzara" src="${dosya('manzara-'+B.id+'.webp')}" alt="" draggable="false"><div class="duraklar" style="--n:${l.length}">${cizgi(l)}${l.slice(1).map((_,i)=>`<img class="sus ${(l.length-i)%2?'susSag':'susSol'}" style="--i:${i+1}" src="${dosya('sus-'+sus[i%sus.length]+'.webp')}" alt="" draggable="false">`).join('')}${l.map(durak).reverse().join('')}</div><header class="yolBas"><span class="yolNo">${n+1}. bölüm</span><h2>${B.ad}</h2><div class="yolSayac${biten===l.length?' bitti':''}" role="img" aria-label="${l.length} duraktan ${biten} tanesi tamam"><i><u style="width:${biten/l.length*100}%"></u></i><b>${biten===l.length?svg('tamam'):biten+' / '+l.length}</b></div>${G.some(g=>g.kelimeler.some(w=>D.biliyor(w.id)))?dg('bolumSon','Öğrendiklerim','album','yolAlbum',`data-b="${B.id}"`):`<p>${amac(B.id)}</p>`}</header>${kisimBasi(B.id)}</section>`;}).reverse().join('')});
   const hedef=yer&&$(`.durak[data-a="${yer}"]`)||(b===simdikiBolum()&&$('.durak.simdi'))||$(`.yolBolum[data-b="${b}"]`);
   yolaGit(hedef);
   if(!sessizce)soyle(['tr.bolum.'+b,500,...az('tr.yol',2)]);
 }
+const kisimBasi=b=>{const i=IC.kisimlar.findIndex(k=>k.bolumler[0]===b);return i<0?'':`<div class="yolKisim">${i+1}. kısım · ${IC.kisimlar[i].ad}</div>`;};
 // Zemin renkleri manzaraların alt rengiyle aynıdır (araclar/manzara_uret.py).
-const ZEMIN=['#cdebc2','#fae2bd','#cbe1f5','#f9d9ca','#f9e6ae','#c8e8b6','#e0d1f4','#b5e2e4','#f8cfdb','#f4e6bd','#e2d8b8','#d5d8f6','#b7e0b6'];
+const ZEMIN={'gunler':'#bfe5d8','hastane':'#f7ccc7','ilk':'#cdebc2','yardim':'#fae2bd','yolda':'#cbe1f5','anlasma':'#f9d9ca','sofrada':'#f9e6ae','pazarda':'#c8e8b6','ailem':'#e0d1f4','sayilar':'#b5e2e4','carsida':'#f8cfdb','gezide':'#f4e6bd','evde':'#e2d8b8','renkler':'#d5d8f6','doga':'#b7e0b6','ben':'#d3e6f7','lokanta':'#f6d9b4','mutfak':'#f5ecb4','torun':'#f7d3e4','zaman':'#cdd8f3','para':'#c3e9dc','taksi':'#f8e6a4','havaalani':'#c9dfec','otelde':'#dccff0','doktorda':'#c3e8ea','karsit':'#f7dcb8','konum':'#d6eab4','gunum':'#f8dcc0','mevsim':'#c6e7cf','telefon':'#d0daf5','sohbet':'#f6cfc7','tabela':'#d5dde4'};
 const SUS=[['tulip','deciduous_tree','blossom'],['evergreen_tree','sunflower','herb'],['deciduous_tree','rock','evergreen_tree'],['maple_leaf','deciduous_tree','tulip'],['potted_plant','herb','sunflower'],['sunflower','deciduous_tree','mushroom'],['blossom','tulip','butterfly'],['evergreen_tree','herb','rock'],['tulip','potted_plant','blossom'],['palm_tree','rock','palm_tree'],['potted_plant','tulip','herb'],['butterfly','blossom','sunflower'],['mushroom','evergreen_tree','butterfly']];
 // Yol önce biten durağı gösterir, sonra sıradaki durağa kayar.
 function yoldaIlerle(yer){
@@ -466,7 +470,7 @@ function konSayfasi(id){
 function bolumSon(b,kutla){bolum.son=b; // Bölüm bitince: öğrenilen her şey tek ekranda, dokununca konuşur.
   const B=D.bolumler.find(x=>x.id===b),i=bolumNo(b),l=bolumGrup(b).flatMap(g=>g.kelimeler.map(w=>w.id)).filter(D.biliyor);
   ekran('bolumSon',{ust:kutla?'<span class="orta"></span>':dg('geri','Geri','geri','ust-dg')+'<span class="orta"></span>',icerik:`<div class="bolumBas"><span class="etiket">${i}. bölüm${kutla?' tamam':''}</span><h1>${B.ad}</h1></div><div class="ikili n3">${l.map(k=>`<button type="button" class="albumKart" data-is="albumDinle" data-k="${k}">${resim(k)}<span lang="en-US">${K(k).en}</span></button>`).join('')}</div>`,
-    alt:(kutla?ana(YOLDAN.includes(gelis[0])?'yolaDon':'ev','Tamam','tamam'):'')+(sessiz()?'':dg('bolumDinle','Hepsini dinle','radyo',kutla?'ikincil':'ana',`data-b="${b}"`))});
+    alt:(kutla?(A.yeniBelge(b)?dg('belge','Belgeni al','kupa','ikincil belgeAl',`data-g="${A.yeniBelge(b)}"`):'')+ana(YOLDAN.includes(gelis[0])?'yolaDon':'ev','Tamam','tamam'):'')+(sessiz()?'':dg('bolumDinle','Hepsini dinle','radyo',kutla?'ikincil':'ana',`data-b="${b}"`))});
   if(kutla)soyle(['tr.bolum_bitti']);
 }
 // Ders veya konuşma bitince: bölüm de bittiyse bir kez kutla, değilse ana ekran.
@@ -496,14 +500,16 @@ function soyleBitir(iyi){
 
 // ---------- Kısa konuşmalar ----------
 const kisi=c=>`<img src="${dosya('kisi-'+c.kisi+'.webp')}" alt="" draggable="false">`;
-const enKisi=t=>`en2.${t.o}.${t.soru?'soru':t.yavas?'yavas':'normal'}`;
+const KADIN=['kadin','komsu','resepsiyon','doktor','nine','torun'];
+const enKisi=t=>`en${KADIN.includes(kon.c.kisi)?3:2}.${t.o}.${t.soru?'soru':t.yavas?'yavas':'normal'}`;
 let kon=null;
-function konusmaBasla(id){kon={c:D.konusmalar.find(x=>x.id===id),i:0,yardim:0};konusma(true);}
+function konusmaBasla(id,rol){kon={c:D.konusmalar.find(x=>x.id===id),i:0,yardim:0,rol};konusma(true);}
 function balonlar(n){return kon.c.turlar.slice(0,n).filter(t=>t.o||t.sen).slice(-1).map(t=>{const k=t.o||t.sen;return `<div class="soz ${t.o?'':'ben'}"><b lang="en-US">${K(k).en}${t.soru?'?':''}</b><small>${K(k).tr}</small></div>`;}).join('');}
 function konusma(ilk){
   const c=kon.c,t=c.turlar[kon.i];
   if(!t){konusmaSon();return;}
-  const l='tr.kon.'+c.id+'.'+kon.i,bas=ilk?az('tr.kon_basla',2):[],ust=dg('geri','Geri','geri','ust-dg')+`<span class="orta konYol"><i style="width:${Math.round(kon.i/c.turlar.length*100)}%"></i></span>`+'<span class="ust-dg bosluk"></span>';
+  if(kon.rol&&t.anla){kon.i++;konusma();return;}
+  const l='tr.kon.'+c.id+'.'+kon.i,bas=ilk?az(kon.rol?'tr.rol_basla':'tr.kon_basla',2):[],ust=dg('geri','Geri','geri','ust-dg')+`<span class="orta konYol"><i style="width:${Math.round(kon.i/c.turlar.length*100)}%"></i></span>`+'<span class="ust-dg bosluk"></span>';
   if(t.o){
     ekran('konusma',{ust,icerik:`<div class="konKisi">${kisi(c)}</div><div class="balonlar">${balonlar(kon.i)}<div class="soz yeniSoz"><b lang="en-US" data-dil="en">${K(t.o).en}${t.soru?'?':''}</b><small hidden>${K(t.o).tr}</small></div></div><p class="satir">${t.tr}</p>`,
       alt:ana('konIleri','Devam et','ileri',sessiz()?'':'disabled data-bekle')+dg('konDinle','Bir daha dinle','ses','ikincil')});
@@ -513,6 +519,11 @@ function konusma(ilk){
     if(sessiz()&&sonraki&&sonraki.anla){$('.yeniSoz b').textContent=K(t.o).en;}
     return;
   }
+  if(kon.rol){                          // Rol yapma: seçenek yok. Önce kendin söylersin, sonra doğrusunu dinlersin. Ölçüm yok.
+    ekran('konusma',{ust,icerik:`<div class="konKisi kucukK">${kisi(c)}</div><div class="balonlar">${balonlar(kon.i)}<div class="soz ben rolSoz"><b lang="en-US" data-dil="en">Sıra sende</b><small>${K(t.sen).tr}</small></div></div><p class="satir gorev">${t.tr}</p>`,
+      alt:ana('rolAc','Söyledim, dinleyelim','ses')+dg('rolAc','Hatırlat','ipucu','ikincil')});
+    S.k=t.sen;S.liste=[l];soyle([...bas,l]);return;
+  }
   const dogru=t.sen||t.anla,sec=(kon.sira&&kon.siraI===kon.i)?kon.sira:Math.random()<.5?[dogru,t.yanlis]:[t.yanlis,dogru];kon.sira=sec;kon.siraI=kon.i;
   ekran('konusma',{ust,icerik:`<div class="konKisi kucukK">${kisi(c)}</div><div class="balonlar">${t.anla?'':balonlar(kon.i)}</div><p class="satir gorev">${t.tr}</p><div class="secenekler n2 yazili">${sec.map(k=>`<button type="button" class="secenek" data-is="konSec" data-k="${k}">${resim(k)}<span class="alt">${K(k).tr}</span></button>`).join('')}</div>`,
     alt:`<div class="uclu alt2">${sessiz()?'':dg('konDinle',t.anla?'Bir daha dinle':'Yeniden anlat','ses','yan')}${dg('konYardim','Yardım et','ipucu','yan')}</div>`});
@@ -521,7 +532,10 @@ function konusma(ilk){
 }
 // Küçük ekran veya büyük yazı: seçenekler kaydırmadan görünsün diye süsler sırayla çekilir.
 function sigdir(){
-  const a=$('#ana');for(const c of ['dar1','dar2','dar3']){const b=$$('[data-is=konSec],[data-is=yaziSec]').pop();if(!b||b.getBoundingClientRect().bottom<=a.getBoundingClientRect().bottom)return;a.classList.add(c);}
+  const a=$('#ana');for(const c of ['dar1','dar2','dar3','dar4']){const b=$$('[data-is=konSec],[data-is=yaziSec]').pop();if(!b||b.getBoundingClientRect().bottom<=a.getBoundingClientRect().bottom)return;a.classList.add(c);}
+}
+function rolAc(){
+  const k=S.k;$('.rolSoz b').textContent=K(k).en;$('.rolSoz').classList.add('acildi');$('.rolSoz').insertAdjacentHTML('afterend',okunusKutu(k));$('.gorev').remove();$('#alt').innerHTML=ana('konIleri','Devam et');soyle([enId(k),900,enId(k)],{zorla:true,sonra:devamBekle});
 }
 function konIleri(){kon.i++;konusma();}
 function konYardim(sallanan){
@@ -540,8 +554,8 @@ function konSec(k,b){
 function konusmaSon(){
   const c=kon.c;D.konusmaBitti(c.id);
   ekran('konusmaSon',{ust:'<span class="orta"></span>',icerik:`<h1>Konuşmayı tamamladın.</h1><div class="konKisi kucukK">${kisi(c)}</div><div class="balonlar hepsi">${c.turlar.filter(t=>t.o||t.sen).map((t,i)=>{const k=t.o||t.sen;return `<button type="button" class="soz ${t.o?'':'ben'}" data-is="konSoz" data-ses="${t.o?enKisi(t):enId(k)}"><b lang="en-US">${K(k).en}${t.soru?'?':''}</b><small>${K(k).tr}</small></button>`;}).join('')}</div>`,
-    alt:ana('konTamam','Tamam','tamam')+dg('konBastan','Baştan dinle','ses','ikincil')});
-  soyle(['tr.kon_bitti']);
+    alt:ana('konTamam','Tamam','tamam')+`<div class="altIki">${kon.rol||sessiz()?'':dg('konRol','Şimdi sen konuş','konus','ikincil')}${dg('konBastan','Baştan dinle','ses','ikincil')}</div>`});
+  soyle([kon.rol?'tr.rol_bitti':'tr.kon_bitti',...(kon.rol?[]:[400,...az('tr.rol_davet',2)])]);
 }
 async function konBastan(){
   const n=S;$$('.soz').forEach(x=>x.classList.remove('okunan'));
@@ -549,12 +563,6 @@ async function konBastan(){
 }
 
 // ---------- Başka çalışmalar ----------
-function calisma(){
-  const n=Object.keys(D.v.kelime).length,k=D.konusmalar.filter(c=>D.konusmaHazir(c)).length;
-  const kutu=(is,ik,ad,not,acik=true)=>kutucuk(is,acik?'':'disabled',`<span class="kutuIk">${svg(ik)}</span>`,ad,not);
-  ekran('calisma',{ust:sadeUst(),icerik:`<h1>Konuş ve oku</h1><div class="kutular">${kutu('konusmalar','konus','Konuşmalar',k?'':'Biraz sonra',k>0)}${kutu('yaziCalis','yazi','Yazıları tanı',n>4?'':'Beş kelime sonra',n>4)}</div>`});
-  soyle(az('tr.calisma',2));
-}
 function konusmalar(){
   const l=D.konusmalar.filter(c=>D.konusmaHazir(c));
   ekran('konusmalar',{ust:dg('geri','Geri','geri','ust-dg')+'<span class="orta"></span>',icerik:`<h1>Konuşmalar</h1><div class="kutular${l.length%2?' tekli':''}">${l.map(c=>kutucuk('konusma',`data-g="${c.id}"`,`<span class="konResim">${kisi(c)}</span>`+rozetli(v_kon(c)),c.ad)).join('')}</div>`});
@@ -572,22 +580,8 @@ async function radyo(b){
   uyanik(false);$('#alt').innerHTML=(b?ana('bolumDinle','Bir daha dinle','oynat',don[1]):ana('radyo','Bir daha dinle','oynat'))+dg('ev','Ana ekran','ev','ikincil');
   cal(['tr.radyo_bitti']);
 }
-const LAZIM=['acil','ihtiyac','acil2','nerede','anlama','rica','evet','selam','alisveris','hal','tanisma'];
-function lazim(){                         // Önce konu resmi, sonra o konunun üç sözü.
-  ekran('lazim',{ust:sadeUst(),icerik:`<h1>Lazım olunca</h1><div class="kutular${LAZIM.length%2?' tekli':''}">${LAZIM.map(id=>D.G(id)).map(g=>kutucuk('lazimKonu',`data-g="${g.id}"`,resim(g.kelimeler[0].id),g.ad)).join('')}</div>`});
-  soyle(az('tr.lazim',2));
-}
-function lazimKonu(id){
-  const g=D.G(id);lazimKonu.son=id;
-  ekran('lazimKonu',{ust:dg('geri','Geri','geri','ust-dg')+'<span class="orta"></span>',icerik:`<h1>${g.ad}</h1><div class="kutular tekli">${g.kelimeler.map(w=>kutucuk('lazimSec',`data-k="${w.id}"`,resim(w.id),w.tr)).join('')}</div>`});
-}
-function lazimSec(k){
-  const w=K(k);
-  ekran('lazimBir',{ust:dg('geri','Geri','geri','ust-dg')+'<span class="orta"></span>',icerik:`<div class="buyukSoz" lang="en-US">${w.en}</div>${okunusKutu(k)}<p class="satir">${w.tr}</p><div class="foto kucukF">${resim(k)}</div>`,alt:`<p class="satir">Karşındaki kişiye gösterebilirsin.</p>`+ana('lazimSoyle','İngilizcesini söyle','ses')+dg('yavas','Yavaş söyle','yavas','ikincil')});
-  S.k=k;soyle([enId(k)],{zorla:true});
-}
 let yz=null;
-function yaziCalis(){yz={l:D.yaziSorulari(),i:0};if(!yz.l.length){calisma();return;}yazi();}
+function yaziCalis(){yz={l:D.yaziSorulari(),i:0};if(!yz.l.length){isler.calisma();return;}yazi();}
 function yazi(){
   const q=yz.l[yz.i];
   if(!q){ekran('yaziSon',{ust:sadeUst(),icerik:`<h1>Yazılara baktık.</h1><div class="ikili n3">${yz.l.map(x=>x.k).slice(0,6).map(k=>`<button type="button" class="albumKart" data-is="albumDinle" data-k="${k}">${resim(k)}<span lang="en-US">${K(k).en}</span></button>`).join('')}</div>`,alt:ana('ev','Tamam','tamam')+dg('yaziCalis','Bir daha','tekrar','ikincil')});soyle(['tr.yazi_bitti']);return;}
@@ -626,7 +620,7 @@ function ayar(){
     ${eklenebilir()?dg('telefonaEkle','Telefonuma ekle','resim','ikincil'):''}
     <details class="kutu"><summary>Kendi cümleni dinle</summary><p>Hazır cümlelerden birini dinle.</p>${[1,2,3].map(n=>dg('ornek',IC.cumleler['ornek'+n],'ses','ikincil',`data-n="${n}"`)).join('')}
       <label for="cumle">Kendi cümleni de yazabilirsin. Bu araç ilk kullanımda internetten ek ses motoru indirir. Dersler internetsiz çalışır.</label><textarea id="cumle" rows="2" maxlength="130" lang="tr" placeholder="Örneğin, bugün neler öğrendik?"></textarea>${dg('cumleDinle','Cümlemi dinle','ses','ikincil')}<p id="cumleSonuc" role="status"></p><progress id="cumleYol" max="100" hidden></progress></details>
-    <details class="kutu"><summary>Sesler hakkında</summary><p>Üç ses de (Türkçe öğretmen, İngilizce öğretmen, konuşmalardaki kişi) yapay zekâ ile önceden hazırlandı ve uygulamanın içinde. İnternet veya telefonun kendi sesi gerekmez.</p><p>Türkçe öğretmen: EMA Lightning, Canberk Aslan. ONNX uyarlaması ozcancelik. Apache 2.0.</p><p>Amerikan İngilizcesi: Kokoro-82M, hexgrad. ONNX uyarlaması onnx-community. Apache 2.0.</p><p>İnsan, el ve işaret çizimleri: Microsoft Fluent Emoji, MIT. Fotoğraflar: Wikimedia Commons, kamu malı veya CC0; tam liste kaynak paketinde.</p><p>Yazdığın cümle cihazında kalır. İsteğe bağlı araç: ONNX Runtime Web 1.24.3, Microsoft, MIT.</p></details>
+    <details class="kutu"><summary>Sesler hakkında</summary><p>Dört ses de (Türkçe öğretmen, İngilizce öğretmen, konuşmalardaki erkek ve kadın) yapay zekâ ile önceden hazırlandı ve uygulamanın içinde. İnternet veya telefonun kendi sesi gerekmez.</p><p>Türkçe öğretmen: EMA Lightning, Canberk Aslan. ONNX uyarlaması ozcancelik. Apache 2.0.</p><p>Amerikan İngilizcesi: Kokoro-82M, hexgrad. ONNX uyarlaması onnx-community. Apache 2.0.</p><p>İnsan, el ve işaret çizimleri: Microsoft Fluent Emoji, MIT. Fotoğraflar: Wikimedia Commons, kamu malı veya CC0; tam liste kaynak paketinde.</p><p>Yazdığın cümle cihazında kalır. İsteğe bağlı araç: ONNX Runtime Web 1.24.3, Microsoft, MIT.</p></details>
     <details class="kutu"><summary>Uygulamayı deneyen kişi için</summary><p>Beş çalışmayı ve ertesi günü tek tek aç. Gerçek öğrenci kaydı değişmez.</p>${dg('denemeOdasi','Deneme odasını aç','ileri','ikincil')}</details>`});
 }
 function gorunum(){
@@ -687,11 +681,11 @@ const isler={
   devam(b){derseGir(b.dataset.g&&D.v.oturumlar[b.dataset.g]?b.dataset.g:D.acik());},
   devamHemen(){D.devam(S.a);ders();},devamTekrar(){ilkDonus=false;D.devam('tekrar');ders();},derseDon(){D.devam(S.a);ders();},
   tekrarla(){ilkDonus=false;if(D.tekrarBasla())ders();else ev();},birazDaha(){D.kapat();if(D.tekrarBasla(false))ders();else ev();},
-  bolum(b){bolum(b.dataset.b);},calisma,konusmalar,radyo(){radyo();},bolumDinle(b){radyo(b.dataset.b);},radyoDur(){Ses.sus();if(radyo.b)bolumSon(radyo.b);else ev();},telefonaEkle,ekleSimdi,lazim(){lazim();},lazimKonu(b){lazimKonu(b.dataset.g);},lazimSec(b){lazimSec(b.dataset.k);},lazimSoyle(){soyle([enId(S.k)],{zorla:true});},
-  konusma(b){konusmaBasla(b.dataset.g);},konIleri,konDinle(){soyle(S.liste,{zorla:true});},konYardim(){konYardim();},konSec(b){konSec(b.dataset.k,b);},konSoz(b){soyle([b.dataset.ses],{zorla:true});},konBastan,
+  bolum(b){bolum(b.dataset.b);},konusmalar,radyo(){radyo();},bolumDinle(b){radyo(b.dataset.b);},radyoDur(){Ses.sus();if(radyo.b)bolumSon(radyo.b);else ev();},telefonaEkle,ekleSimdi,lazimSoyle(){soyle([enId(S.k)],{zorla:true});},
+  konusma(b){konusmaBasla(b.dataset.g);},konIleri,konDinle(){soyle(S.liste,{zorla:true});},konYardim(){konYardim();},konSec(b){konSec(b.dataset.k,b);},konSoz(b){soyle([b.dataset.ses],{zorla:true});},konBastan,konRol(){konusmaBasla(kon.c.id,true);},rolAc,
   yaziCalis,yaziSec(b){yaziSec(b.dataset.k,b);},yaziDinle(){soyle([enId(S.k)],{zorla:true});},yaziIleri(){yz.i++;yazi();},
   soyledim(){D.soyleAc();soyleSonuc(true);},soyleIyi(){soyleBitir(true);},soyleOlsun(){soyleBitir(false);},
-  yeniDers(){D.kapat();const c=D.siradakiKonusma(),g=D.siradakiGrup();if(c)konusmaBasla(c.id);else if(g)dersBasla(g);else ev();},
+  yeniDers(){D.kapat();const q=D.siradakiKose(),c=D.siradakiKonusma(),g=D.siradakiGrup();if(q)A.koseBasla(q.id);else if(c)konusmaBasla(c.id);else if(g)dersBasla(g);else ev();},
   geri(){geri();},ileriBak(){if(S.i+1<gecmis.length)geriBak(S.i+1);else ders();},ilkDers(){D.basla(D.gruplar[0].id);ders();},yolaDon(){yoldaIlerle(gelis[1]);},
   dokundu,ilerle,duydum,sesTekrar(){denetimCal(true);},sesGelmiyor,sesYeniden(){ders();},resimle(){D.sessizMod(true);ders();},
   sorunTekrar(){sorunuKapat();if(sonListe)soyle(sonListe,{zorla:true,sonra:sayfa==='soru'?bekleyis:null});},sorunResim(){sorunuKapat();D.sessizMod(true);if(D.o())ders();else ev();},
@@ -726,6 +720,9 @@ document.addEventListener('click',e=>{
   if(sayfa==='soru'&&!S.bitti&&!S.uyari&&!Ses.calan){S.uyari=1;parlat('.buyukSes');soyle(['tr.dugme'],{zorla:true,sonra:bekleyis});}
 });
 document.addEventListener('change',e=>{if(e.target.id==='dGrup')deneme.grup=e.target.value;});
+// ---------- Atölye: dersleri tamamlayan çalışmalar ----------
+const A=window.Atolye({get D(){return D;},get S(){return S;},get sayfa(){return sayfa;},get isler(){return isler;},set sesBasladi(f){sesBasladi=f;},$,$$,IC,ekran,soyle,dg,ana,svg,resim,dosya,K:k=>D.kelimeler[k],sessiz,okunusKutu,heceler,az,zamanla,devamBekle,kutucuk,rozetli,kacis,enId,sadeUst,geriUst:sadeUst(),sigdir,parlat,noktalar,kisi,sakin,cik,sesSorunu,git:x=>isler[x]({dataset:{}})});
+Object.assign(isler,A.isler,{koseTamam(){const q=A.kose.q;if(YOLDAN.includes(gelis[0]))yoldaIlerle('s:'+q.id);else if(gelis[0]==='koseListe')isler[q.tur==='ses'?'sesler':'sirlar']();else ev();}});
 function geri(){
   if($('#sorun')){sorunuKapat();return true;}
   if($('#anlat')){yardimKapat();return true;}
@@ -734,9 +731,9 @@ function geri(){
     tanit:dersGeri,goster:dersGeri,soru:dersGeri,soyle:dersGeri,mola2:dersGeri,zormola:dersGeri,geriBak:dersGeri,
     dokun:cik,bolumAc:cik,karsila:cik,sesyok:ders,ara(){D.devam(S.a);ders();},deneme:isler.denemeKapat,
     kapanis:isler.bitir,quizSon(){isler.quizTamam($('[data-is=quizTamam]'));},konusmaSon:isler.konTamam,
-    konusma(){if(kon.i){kon.i--;konusma();}else cik();},yazi(){if(yz.i){yz.i--;yazi();}else calisma();},
+    konusma(){if(kon.i){kon.i--;if(kon.rol&&kon.i&&kon.c.turlar[kon.i].anla)kon.i--;konusma();}else cik();},yazi(){if(yz.i){yz.i--;yazi();}else isler.calisma();},
     dersSayfasi(){if(dersSayfasi.once)dersSayfasi(dersSayfasi.once);else bolum(bolum.son);},konSayfasi(){bolum(bolum.son);},quizSayfasi(){bolum(bolum.son);},bolumSon(){bolum(bolum.son);},
-    radyo:isler.radyoDur,konusmalar:calisma,lazimKonu:lazim,lazimBir(){lazimKonu(lazimKonu.son);}
+    radyo:isler.radyoDur,konusmalar:isler.calisma,yaziSon:isler.calisma,...A.geri
   }[sayfa];if(yap){yap();return true;}
   ev();return true;
 }
