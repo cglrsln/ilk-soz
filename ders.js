@@ -12,7 +12,7 @@ function kur(icerik,depo,saat=()=>Date.now(),rast=Math.random){
   for(const g of gruplar)for(const w of g.kelimeler){kelimeler[w.id]=w;grubu[w.id]=g;}
   const G=id=>gruplar.find(g=>g.id===id);
   const gunBasi=(t,n=0)=>{const d=new Date(t);d.setDate(d.getDate()+n);d.setHours(0,0,0,0);return d.getTime();};
-  const bos=()=>({surum:5,sesOnay:false,sessiz:false,dokundu:false,ayar:{yazi:1,sakin:false,kontrast:false,oto:true,okunus:false,cok:false},grup:gruplar[0].id,aktif:null,kelime:{},gruplar:{},oturumlar:{},konusma:{},duyulan:{},bolumBitti:{},bolumAcildi:{},quiz:{},kose:{},hikaye:{},sevdigim:[],gunler:{},kart:{},belge:{},son:0});
+  const bos=()=>({surum:5,sesOnay:false,sessiz:false,dokundu:false,ayar:{yazi:1,sakin:false,kontrast:false,oto:true,okunus:false,cok:false},grup:gruplar[0].id,aktif:null,kelime:{},gruplar:{},oturumlar:{},konusma:{},duyulan:{},bolumBitti:{},bolumAcildi:{},quiz:{},kose:{},hikaye:{},sevdigim:[],gunler:{},kart:{},ben:{},belge:{},son:0});
   const yeniKelime=t=>({goruldu:t,duzey:0,zaman:gunBasi(t,1),zor:0,kendi:0,gorsel:0,yardim:0,sonGun:gunBasi(t)});
   let v=bos(), kayitli=true;
 
@@ -317,7 +317,15 @@ function kur(icerik,depo,saat=()=>Date.now(),rast=Math.random){
     return l.filter(k=>!biliyor(k));
   }
   yukle();
-  return {get v(){return v;},get kayitli(){return kayitli;},o,G,kelimeler,grubu,gruplar,kaydet,basla,devam,birak,kapat,ilerle,sec,yardim,kelimeGoruldu,
+  // Kaydı başka telefona taşıma: sağlık kartı ve kişisel bilgiler dışarı çıkmaz, gelen kayıt da onları değiştirmez.
+  function disari(){const d=JSON.parse(JSON.stringify(v));d.kart={};d.ben={};d.aktif=null;d.oturumlar={};return JSON.stringify(d);}
+  function gelenOku(ham){try{const d=JSON.parse(ham);return gecerli(d)?{d,soz:Object.keys(d.kelime).filter(k=>kelimeler[k]).length,gun:Object.keys(d.gunler||{}).length}:null;}catch{return null;}}
+  function iceri(ham){
+    const g=gelenOku(ham);if(!g)return false;const eski=JSON.stringify(v);
+    try{depo.yaz(ANAHTAR+'-onceki',eski);}catch{return false;}
+    v=Object.assign(bos(),g.d);v.ayar=Object.assign(bos().ayar,JSON.parse(eski).ayar);const e=JSON.parse(eski);v.kart=e.kart||{};v.ben=e.ben||{};v.aktif=null;v.oturumlar={};kaydet();return true;
+  }
+  return {get v(){return v;},disari,gelenOku,iceri,get kayitli(){return kayitli;},o,G,kelimeler,grubu,gruplar,kaydet,basla,devam,birak,kapat,ilerle,sec,yardim,kelimeGoruldu,
     zamaniGelen,uzunAra,tekrarBasla,acik,siradakiGrup,sizinti,biliyor,asamaAc,saat,konusmalar,bolumler,quizler,Q,quizHazir,quizBasla,quizYarim,siradakiQuiz,yildiz,QUIZ,soyledi,soyleAc,konusmaKelime,konusmaHazir,siradakiKonusma,konusmaBitti,koseler,koseHazir,siradakiKose,koseBitti,hikayeler,hikayeHazir,hikayeBitti,parca,cumleler,cumleSorulari,cumleBildi,bugun,hafta,gunYaz,sevdigim,grupTamam,dinlenecek,yaziSorulari,yaziBildi,acikMi,deneyim,
     ozetKelimeler(){const s=o();return s.tur==='tekrar'?s.kelimeler:G(s.grup).kelimeler.filter(w=>biliyor(w.id)).map(w=>w.id);},
     sessizMod(a){v.sessiz=!!a;kaydet();}};
