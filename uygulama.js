@@ -114,7 +114,7 @@ function ev(){
   else if(acik==='tekrar'){is='devamTekrar';yazi='Devam et';g=D.G(v.oturumlar.tekrar.grup);ust='Tekrar';}
   else if(gelen.length){is='tekrarla';yazi='Tekrar et';ik='tekrar';g=D.grubu[gelen[0]];ust='Tekrar zamanı';}
   else if(kon){is='konusma';yazi='Konuşmaya başla';g=D.G(kon.sonra);ust='Kısa konuşma';}
-  else if(quiz){is='quizAc';yazi='Quize başla';ik='yildiz';g=bolumGrup(quiz.bolum)[0];ust='Quiz zamanı';if(sirada)ikinci=dg('basla','Yeni derse geç','oynat','ikincil',`data-g="${sirada.id}"`);}
+  else if(quiz){is='quizAc';yazi='Teste başla';ik='yildiz';g=bolumGrup(quiz.bolum)[0];ust='Test zamanı';if(sirada)ikinci=dg('basla','Yeni derse geç','oynat','ikincil',`data-g="${sirada.id}"`);}
   else if(sirada){is='basla';yazi='Başla';g=sirada;ust='';}
   else{is='basla';yazi='Yeniden dinle';ik='tekrar';g=D.G(v.grup);ust='Hepsini tamamladın';}
   const ilk=!Object.keys(v.kelime).length&&!v.dokundu;
@@ -364,8 +364,8 @@ function siradakiDurak(){
 }
 function simdikiBolum(){const x=siradakiDurak(),id=x.slice(2);return x[0]==='q'?D.Q(id).bolum:(x[0]==='k'?D.G(D.konusmalar.find(c=>c.id===id).sonra):D.G(id)||D.G(D.v.grup)).bolum;}
 const yildizlar=(n,c='')=>`<span class="yildizlar ${c}" role="img" aria-label="Üç yıldızdan ${n}">${[1,2,3].map(i=>`<svg class="${i<=n?'dolu':''}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500l2.900 6.100 6.700.900-4.900 4.600 1.200 6.700L12 17.600l-5.900 3.200 1.200-6.700L2.400 9.500l6.700-.900z"/></svg>`).join('')}</span>`;
-const quizAd=q=>q.eski?'Eskileri hatırla':'Quiz';
-const quizResim=q=>`<span class="quizYuz${q.eski?' eski':''}">${svg(q.eski?'tekrar':'yildiz')}</span>`;
+const quizAd=q=>q.eski?'Eskileri hatırla':'Test';
+const quizResim=q=>`<span class="quizYuz${q.eski?' eski':''}"><img src="${dosya(q.eski?'rozet-kupa.webp':'rozet-test.webp')}" alt="" draggable="false"></span>`;
 const kutucuk=(is,ek,gorsel,ad,not='',sinif='')=>`<button type="button" class="kutucuk ${sinif}" data-is="${is}" ${ek}><span class="kutuResim">${gorsel}</span><b>${ad}</b>${not?`<small>${not}</small>`:''}</button>`;
 const rozetli=x=>x?`<i class="rozet">${svg('tamam')}</i>`:'';
 function bolum(b,sessizce){
@@ -373,19 +373,25 @@ function bolum(b,sessizce){
   const durak=(x,i)=>`<button type="button" class="durak ${i%2?'sag':'solda'} ${x.tamam?'tamam':''} ${x.a===simdi?'simdi':''} ${x.kilit?'kilit':''} ${x.sinif||''}" data-is="${x.is}" data-g="${x.id}" data-a="${x.a}"${x.a===simdi?' aria-current="step"':''}>
       <span class="durakResim">${x.gorsel}${x.tamam&&x.a!==simdi?`<i class="rozet">${svg('tamam')}</i>`:x.kilit?`<i class="rozet kilitli">${svg('kilit')}</i>`:''}</span>
       <span class="durakYazi"><b>${x.ad}</b>${x.a===simdi?`<span class="durakBasla">${svg('oynat')}${x.yarim?'Devam et':'Başla'}</span>`:x.not?`<small>${x.not}</small>`:''}${x.yildiz?yildizlar(x.yildiz):''}</span></button>`;
-  const cizgi=l=>`<svg class="yolCizgi" aria-hidden="true" viewBox="0 0 100 ${l.length*100}" preserveAspectRatio="none">${l.slice(1).map((_,i)=>{const a=i%2?78:22,c=100-a,t=i*100;return `<path class="${l[i].tamam?'gecti':''}" d="M${a} ${t+50}C${a} ${t+118} ${c} ${t+82} ${c} ${t+150}"/>`;}).join('')}</svg>`;
+  const cizgi=l=>{                      // Yol üç kat: kenar, asfalt, kesik orta çizgi.
+    const p=l.slice(1).map((_,i)=>{const a=i%2?78:22,c=100-a,t=i*100;return [l[i].tamam,`M${a} ${t+50}C${a} ${t+118} ${c} ${t+82} ${c} ${t+150}`];});
+    return `<svg class="yolCizgi" aria-hidden="true" viewBox="0 0 100 ${l.length*100}" preserveAspectRatio="none">${['kenar','yuz','orta'].map(k=>p.map(([t,d])=>`<path class="${k}${t?' gecti':''}" d="${d}"/>`).join('')).join('')}</svg>`;};
   ekran('bolum',{ust:dg('ev','Geri','geri','ust-dg')+dg('yerimeDon','Yerime dön','konum','ust-dg'),icerik:D.bolumler.map((B,n)=>{
     const G=bolumGrup(B.id),l=[...G.map(g=>{const t=dersTamam(g),y=yarim===g.id;return {id:g.id,a:'d:'+g.id,is:'d:'+g.id===simdi?(y?'devam':'basla'):'dersAc',ad:g.ad,gorsel:resim(g.kelimeler[0].id),tamam:t,yarim:y,kilit:!t&&!y&&!D.acikMi(g),not:y?'Yarım kaldı':t&&g.kelimeler.some(w=>gelen.includes(w.id))?'Tekrar zamanı':''};}),
       ...bolumKon(B.id).map(c=>({id:c.id,a:'k:'+c.id,is:'k:'+c.id===simdi?'konusma':'konAc',ad:c.ad,gorsel:`<span class="konResim">${kisi(c)}</span>`,tamam:v_kon(c),kilit:!v_kon(c)&&!D.konusmaHazir(c),not:'Kısa konuşma'})),
       ...D.quizler.filter(q=>q.bolum===B.id).map(q=>{const x=D.v.quiz[q.id];return {id:q.id,a:'q:'+q.id,is:'quizAc',ad:quizAd(q),gorsel:quizResim(q),tamam:!!x,yildiz:x?x.yildiz:0,yarim:D.quizYarim(q.id),kilit:!x&&!D.quizHazir(q),not:x?'':D.quizYarim(q.id)?'Yarım kaldı':q.eski?'Bütün eski sözlerden':'Bu bölümden altı soru',sinif:'quizD'};})];
-    return `<section class="yolBolum t${n%4}" data-b="${B.id}" aria-label="${n+1}. bölüm, ${B.ad}"><header class="yolBas"><span>${n+1}. bölüm</span><h2>${B.ad}</h2>${G.some(g=>g.kelimeler.some(w=>D.biliyor(w.id)))?dg('bolumSon','Öğrendiklerim','album','yolAlbum',`data-b="${B.id}"`):`<p>${amac(B.id)}</p>`}</header><div class="duraklar" style="--n:${l.length}">${cizgi(l)}${l.map(durak).join('')}</div></section>`;}).join('')});
+    const biten=l.filter(x=>x.tamam).length,sus=SUS[n%SUS.length];
+    return `<section class="yolBolum" data-b="${B.id}" style="--z:${ZEMIN[n]};--o:${ZEMIN[n-1]||'#bfe6f5'}" aria-label="${n+1}. bölüm, ${B.ad}"><img class="manzara" src="${dosya('manzara-'+B.id+'.webp')}" alt="" draggable="false"><header class="yolBas"><span class="yolNo">${n+1}. bölüm</span><h2>${B.ad}</h2><div class="yolSayac${biten===l.length?' bitti':''}" role="img" aria-label="${l.length} duraktan ${biten} tanesi tamam"><i><u style="width:${biten/l.length*100}%"></u></i><b>${biten===l.length?svg('tamam'):biten+' / '+l.length}</b></div>${G.some(g=>g.kelimeler.some(w=>D.biliyor(w.id)))?dg('bolumSon','Öğrendiklerim','album','yolAlbum',`data-b="${B.id}"`):`<p>${amac(B.id)}</p>`}</header><div class="duraklar" style="--n:${l.length}">${cizgi(l)}${l.slice(1).map((_,i)=>`<img class="sus ${i%2?'susSol':'susSag'}" style="--i:${i+1}" src="${dosya('sus-'+sus[i%sus.length]+'.webp')}" alt="" draggable="false">`).join('')}${l.map(durak).join('')}</div></section>`;}).join('')});
   const hedef=yer&&$(`.durak[data-a="${yer}"]`)||(b===simdikiBolum()&&$('.durak.simdi'))||$(`.yolBolum[data-b="${b}"]`);
   yolaGit(hedef);
   if(!sessizce)soyle(['tr.bolum.'+b,500,...az('tr.yol',2)]);
 }
+// Zemin renkleri manzaraların alt rengiyle aynıdır (araclar/manzara_uret.py).
+const ZEMIN=['#cdebc2','#fae2bd','#cbe1f5','#f9d9ca','#f9e6ae','#c8e8b6','#e0d1f4','#b5e2e4','#f8cfdb','#f4e6bd','#e2d8b8','#d5d8f6','#b7e0b6'];
+const SUS=[['tulip','deciduous_tree','blossom'],['evergreen_tree','sunflower','herb'],['deciduous_tree','rock','evergreen_tree'],['maple_leaf','deciduous_tree','tulip'],['potted_plant','herb','sunflower'],['sunflower','deciduous_tree','mushroom'],['blossom','tulip','butterfly'],['evergreen_tree','herb','rock'],['tulip','potted_plant','blossom'],['palm_tree','rock','palm_tree'],['potted_plant','tulip','herb'],['butterfly','blossom','sunflower'],['mushroom','evergreen_tree','butterfly']];
 function yolaGit(x,yumusak){if(!x)return;const a=$('#ana'),r=x.getBoundingClientRect(),m=a.getBoundingClientRect(),bas=x.matches('section');a.scrollTo({top:a.scrollTop+r.top-m.top-(bas?0:(m.height-r.height)/2),behavior:yumusak&&!sakin()?'smooth':'instant'});}
 
-// ---------- Quiz ----------
+// ---------- Test (kayıtta ve kodda adı quiz) ----------
 function quizSayfasi(id){
   const q=D.Q(id),h=D.quizHazir(q),x=D.v.quiz[id],B=D.bolumler[q.no],y=D.quizYarim(id);bolum.yer='q:'+id;bolum.son=q.bolum;
   ekran('quizSayfasi',{ust:dg('bolum','Geri','geri','ust-dg',`data-b="${q.bolum}"`)+'<span class="orta"></span>',icerik:`<div class="bolumBas"><span class="etiket">${q.eski?'Hatırlama durağı':`${q.no+1}. bölüm · ${B.ad}`}</span><h1>${quizAd(q)}</h1></div>${quizResim(q)}${x?yildizlar(x.yildiz,'buyuk'):''}<p class="satir gorev">${h?'Altı kısa soru. Süre yok, acele etme.':'Bu bölümün derslerini bitirince burası açılır.'}</p>`,
