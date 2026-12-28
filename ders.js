@@ -308,7 +308,8 @@ function kur(icerik,depo,saat=()=>Date.now(),rast=Math.random){
   function yaziBildi(k){v.kelime[k].yazi=(v.kelime[k].yazi||0)+1;kaydet();}
   const acikMi=g=>g.onkosul.every(biliyor);
   const deneyim=()=>Object.values(v.gruplar).filter(g=>g.bitti).length;     // Uygulamaya alışan öğrenciye daha kısa yönerge.
-  function siradakiGrup(){return gruplar.find(g=>!(v.gruplar[g.id]&&v.gruplar[g.id].bitti)&&g.onkosul.every(biliyor))||null;}
+  // Bitmiş bir bölüme sonradan eklenen ders öğrenciyi geri çekmez: önce süren yol, o ders en sonda gelir. Yolda her zaman açıktır.
+  function siradakiGrup(){const l=gruplar.filter(g=>!(v.gruplar[g.id]&&v.gruplar[g.id].bitti)&&g.onkosul.every(biliyor));return l.find(g=>!v.bolumBitti[g.bolum])||l[0]||null;}
   function devam(a){v.aktif=a;const s=o();if(a!=='tekrar'&&a!=='quiz'){v.grup=a;return basla(a);}v.son=saat();kaydet();return s;}
   // Soru ekranına girecek bütün İngilizce daha önce tanıtılmış mı? Test ve ekran bunu denetler.
   function sizinti(){
