@@ -110,16 +110,17 @@ const v_kon=c=>!!D.v.konusma[c.id];
 function ev(){
   if(D.v.aktif)D.birak();
   const v=D.v,acik=D.acik(),gelen=D.zamaniGelen(),sirada=D.siradakiGrup(),kose=D.siradakiKose(),kon=kose?null:D.siradakiKonusma(),quiz=kose||kon?null:D.siradakiQuiz();
-  let is,yazi,ik='oynat',g,ust='',ikinci='';
+  const tekrarOnce=gelen.length>0&&(D.tekrarSirasi()||!(kose||kon||quiz||sirada));let is,yazi,ik='oynat',g,ust='',ikinci='';
   if(acik&&acik!=='tekrar'){is='devam';yazi='Devam et';g=D.G(acik);ust='Kaldığın yer';if(gelen.length&&!D.uzunAra())ikinci=dg('tekrarla','Tekrar et','tekrar','ikincil');
     if(D.uzunAra()&&gelen.length){is='tekrarla';yazi='Tekrar et';ik='tekrar';g=D.grubu[gelen[0]];ust='Tanıdık bir kelime';ikinci=dg('devam','Derse devam et','oynat','ikincil');}}
   else if(acik==='tekrar'){is='devamTekrar';yazi='Devam et';g=D.G(v.oturumlar.tekrar.grup);ust='Tekrar';}
-  else if(gelen.length){is='tekrarla';yazi='Tekrar et';ik='tekrar';g=D.grubu[gelen[0]];ust='Tekrar zamanı';}
+  else if(tekrarOnce){is='tekrarla';yazi='Tekrar et';ik='tekrar';g=D.grubu[gelen[0]];ust='Tekrar zamanı';}
   else if(kose){is='koseBasla';yazi='Bakalım';g=D.G(kose.sonra);ust=kose.tur==='ses'?'Ses köşesi':'Küçük bir sır';if(sirada)ikinci=dg('basla','Yeni derse geç','oynat','ikincil',`data-g="${sirada.id}"`);}
   else if(kon){is='konusma';yazi='Konuşmaya başla';g=D.G(kon.sonra);ust='Kısa konuşma';}
   else if(quiz){is='quizAc';yazi='Teste başla';ik='yildiz';g=bolumGrup(quiz.bolum)[0];ust='Test zamanı';if(sirada)ikinci=dg('basla','Yeni derse geç','oynat','ikincil',`data-g="${sirada.id}"`);}
   else if(sirada){is='basla';yazi='Başla';g=sirada;ust='';}
   else{is='basla';yazi='Yeniden dinle';ik='tekrar';g=D.G(v.grup);ust='Hepsini tamamladın';}
+  if(gelen.length&&!ikinci&&!acik&&!tekrarOnce)ikinci=dg('tekrarla','Tekrar et','tekrar','ikincil');
   const ilk=!Object.keys(v.kelime).length&&!v.dokundu;
   const bitti=v.gruplar[v.grup]&&v.gruplar[v.grup].bitti&&!gelen.length&&!acik;
   const kk=is==='konusma'?kon:null,qq=is==='quizAc'?quiz:null,ss=is==='koseBasla'?kose:null,B=D.bolumler.find(b=>b.id===g.bolum);
@@ -266,9 +267,10 @@ function soru(){
     const tepsi=s.asama==='kur'?s.tepsi.filter(x=>!s.konan.includes(x)):[],masada=s.asama==='kur'?s.konan:s.yerler,g=D.G(s.grup);
     govde=`<div class="masa z-${g.zemin}"><img class="zemin" src="${dosya('zemin-'+g.zemin+'.webp')}" alt="">
       ${masada.map(x=>nesneDg(x,s.yerler.indexOf(x),'masada')).join('')}</div>${s.asama==='kur'?`<div class="tepsi">${tepsi.map(x=>nesneDg(x,0,'tepside')).join('')}</div>`:''}`;
-  }else govde=`<div class="secenekler n${q.secenek.length}${q.secenek.some(yazili)?' yazili':''}">${q.secenek.map(x=>`<button type="button" class="secenek" data-is="sec" data-k="${x}" aria-label="${K(x).tr} resmi">${resim(x,q.resim)}${yazili(x)?`<span class="alt">${K(x).tr}</span>`:''}</button>`).join('')}</div>`;
+  }else govde=`<div class="secenekler n${q.secenek.length}${q.secenek.some(yazili)?' yazili':''}">${q.secenek.map(x=>`<button type="button" class="secenek" data-is="sec" data-k="${x}" aria-label="${K(x).tr} resmi">${resim(x,q.resim)}${yazili(x)?`<span class="alt${/\S{11,}/.test(K(x).tr)?' uzunSoz':''}">${K(x).tr}</span>`:''}</button>`).join('')}</div>`;
   ekran('soru',{ust:dersUst(s.quiz?`<b class="quizSayi" aria-label="${D.QUIZ} sorudan ${D.QUIZ-s.kuyruk.length}.">${D.QUIZ-s.kuyruk.length} / ${D.QUIZ}</b>`:''),icerik:bas+govde+'<p class="satir" id="sonuc" aria-live="off"></p>',sinif:'soru a-'+s.asama,
     alt:`<div class="uclu alt2">${ses?dg('soruYavas','Yavaş dinle','yavas','yan'):''}${dg('yardim','Yardım et','ipucu','yan')}</div>`});
+  if(innerWidth<480&&$('#ana .uzunSoz'))$('#ana').classList.add('dar3');      // Uzun söz dar kutuda bölünmesin: seçenekler alt alta.
   S.k=k;S.hazir=!ses;if(!ses)$('#ana').classList.add('hazir');
   if(!ses){$('#sonuc').textContent=kurma?'Kelimeyi masada bul.':'Kelimenin resmine dokun.';}
   if(q.ipucu){ipucuGoster(true);return;}
@@ -323,7 +325,12 @@ function sec(k,dugme){
   if(!sessiz()&&r==='dogru'&&!ovgu)Ses.tin();
   soyle([...(r==='birlikte'?['tr.birlikte',350]:ovgu?['tr.'+k+'.dogru',350]:[550]),enId(k),...bitti],{sonra:devamBekle});
 }
-function yaz(k){const w=K(k);$('#sonuc').innerHTML=`<b data-dil="tr">${w.tr}</b><b class="ing" data-dil="en" lang="en-US">${w.en}</b>`;}
+// Doğru cevaptan sonra söz, okunuşu ve Türkçesi birlikte görünür. Resmin altında zaten yazıyorsa Türkçesi yinelenmez.
+function yaz(k){
+  const w=K(k),n=$('#sonuc');n.classList.add('dolu');
+  n.innerHTML=`<b class="ing" data-dil="en" lang="en-US">${w.en}</b><b class="oku">${w.yaklasik}</b>${yazili(k)&&!sessiz()?'':`<b class="trk" data-dil="tr">${w.tr}</b>`}`;
+  requestAnimationFrame(()=>{const a=$('#ana'),r=n.getBoundingClientRect(),b=a.getBoundingClientRect();if(r.bottom>b.bottom)a.scrollTop+=r.bottom-b.bottom+6;});
+}
 function yerineGit(k,dugme){           // Nesne yerine kendisi gider; sürükleme yok.
   const a=dugme.getBoundingClientRect(),m=$('.masa'),s=D.o();
   dugme.remove();m.insertAdjacentHTML('beforeend',nesneDg(k,s.yerler.indexOf(k),'masada'));
@@ -357,7 +364,7 @@ function zorMola(k){
 }
 function kapanis(){
   const s=D.o(),ids=D.ozetKelimeler(),n=Math.min(5,s.kendi.length),g=D.G(s.grup),tekrar=s.tur==='tekrar',sayi=['','bir','iki','üç','dört','beş'][n];
-  const daha=tekrar&&D.zamaniGelen().length>0,yeni=tekrar&&!daha&&!s.tekli&&!D.acik()&&(D.siradakiKose()||D.siradakiKonusma()||D.siradakiGrup());
+  const daha=tekrar&&D.tekrarSirasi(),yeni=tekrar&&!daha&&!s.tekli&&!D.acik()&&(D.siradakiKose()||D.siradakiKonusma()||D.siradakiGrup());
   const govde=tekrar||!g.tamam?ikili(ids):`<div class="masa z-${g.zemin}"><img class="zemin" src="${dosya('zemin-'+g.zemin+'.webp')}" alt="">${g.kelimeler.map((w,i)=>`<button type="button" class="nesne masada n-${w.id}" data-is="albumDinle" data-k="${w.id}" style="--yer:${i}" aria-label="${w.tr}. Dinlemek için dokun.">${kes(w.id)}</button>`).join('')}</div><div class="kelimeSerit">${ids.map(k=>`<span><b>${K(k).tr}</b><i lang="en-US">${K(k).en}</i></span>`).join('')}</div>`;
   ekran('kapanis',{ust:'<span class="orta"></span>',icerik:`<h1>${sessiz()||s.gorseldi?'Resimlerle çalıştın.':n?`Bugün ${sayi} kelimeyi kendin buldun.`:'Bugünkü çalışma bitti.'}</h1>${govde}<p class="satir">${sessiz()||s.gorseldi?'İstersen sesleri açıp dinleyerek de dene.':'Dinlemek için resme dokun.'}</p>`,
     alt:ana('bitir','Bugünlük yeter','tamam')+(daha?dg('birazDaha','Biraz daha','ileri','ikincil'):yeni?dg('yeniDers','Yeni derse geç','ileri','ikincil'):dg('hepsiniDinle','Bir daha dinle','ses','ikincil'))});
