@@ -191,7 +191,7 @@ function kur(icerik,depo,saat=()=>Date.now(),rast=Math.random){
     sonrakiAsama();
     if(s.asama==='kapanis'){
       const g=v.gruplar[s.grup]=v.gruplar[s.grup]||{bitti:0,gorselBitti:0};
-      if(s.gorseldi)g.gorselBitti++;else g.bitti++;gunYaz('ders');
+      if(s.gorseldi)g.gorselBitti++;else g.bitti++;const dk=s.bas?Math.max(1,Math.round((saat()-s.bas)/60000)):0;if(dk&&dk<90&&!g.dk)g.dk=dk;gunYaz('ders');
     }
   }
   function kelimeGoruldu(){            // Ses veya resim gerçekten sunulduğunda çağrılır.
@@ -199,7 +199,7 @@ function kur(icerik,depo,saat=()=>Date.now(),rast=Math.random){
   }
   function basla(grup){
     v.grup=grup;v.aktif=grup;
-    if(!v.oturumlar[grup]||v.oturumlar[grup].asama==='kapanis')v.oturumlar[grup]=yeniOturum(grup);
+    if(!v.oturumlar[grup]||v.oturumlar[grup].asama==='kapanis'){v.oturumlar[grup]=yeniOturum(grup);v.oturumlar[grup].bas=saat();}
     const s=v.oturumlar[grup];
     if(s.kuyruk===null&&SORULU.includes(s.asama))asamaAc(s.asama);
     v.son=saat();kaydet();return s;
@@ -293,13 +293,15 @@ function kur(icerik,depo,saat=()=>Date.now(),rast=Math.random){
   function siradakiKose(){const b=G(v.grup).bolum;return koseler.find(q=>!v.kose[q.id]&&G(q.sonra).bolum===b&&grupTamam(G(q.sonra))&&koseHazir(q)&&!(v.sessiz&&q.tur==='ses'))||null;}
   function koseBitti(id){v.kose[id]=(v.kose[id]||0)+1;v.son=saat();gunYaz('kose');kaydet();}
   const hikayeHazir=c=>!!v.hikaye[c.id]||grupTamam(G(c.sonra));
+  // Hikâye, dersi bitince bir kez önerilir; atlanırsa yolda durur. Sesle dinlendiği için sessiz çalışmada önerilmez.
+  function siradakiHikaye(){const b=G(v.grup).bolum;return v.sessiz?null:hikayeler.find(c=>!v.hikaye[c.id]&&G(c.sonra).bolum===b&&grupTamam(G(c.sonra)))||null;}
   function hikayeBitti(id){v.hikaye[id]=(v.hikaye[id]||0)+1;v.son=saat();gunYaz('hikaye');kaydet();}
   const cumleler=()=>Object.keys(parca).filter(k=>biliyor(k));
   function cumleSorulari(n=5){return karistir(cumleler()).sort((a,b)=>(v.kelime[a].cumle||0)-(v.kelime[b].cumle||0)).slice(0,n);}
   function cumleBildi(k){if(v.kelime[k]){v.kelime[k].cumle=(v.kelime[k].cumle||0)+1;kaydet();}}
   // Çalışılan günler: yalnızca sevindirmek için. Kaçırılan gün hiçbir yerde eksik olarak gösterilmez.
   const gunAnahtar=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
-  function gunYaz(is){if(['ders','test','konusma','kose'].includes(is))v.ustUste=0;const g=gunAnahtar(saat());(v.gunler[g]=v.gunler[g]||{})[is]=(v.gunler[g][is]||0)+1;}
+  function gunYaz(is){if(['ders','test','konusma','kose','hikaye'].includes(is))v.ustUste=0;const g=gunAnahtar(saat());(v.gunler[g]=v.gunler[g]||{})[is]=(v.gunler[g][is]||0)+1;}
   const bugun=()=>v.gunler[gunAnahtar(saat())]||{};
   function hafta(){const d=new Date(saat());d.setHours(12,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return [0,1,2,3,4,5,6].map(i=>{const x=new Date(d);x.setDate(d.getDate()+i);const a=gunAnahtar(x);return {gun:i,dolu:!!v.gunler[a],bugun:a===gunAnahtar(saat())};});}
   function sevdigim(k){const i=v.sevdigim.indexOf(k);if(i<0)v.sevdigim.unshift(k);else v.sevdigim.splice(i,1);kaydet();return i<0;}
@@ -332,7 +334,7 @@ function kur(icerik,depo,saat=()=>Date.now(),rast=Math.random){
     v=Object.assign(bos(),g.d);v.ayar=Object.assign(bos().ayar,JSON.parse(eski).ayar);const e=JSON.parse(eski);v.kart=e.kart||{};v.ben=e.ben||{};v.aktif=null;v.oturumlar={};kaydet();return true;
   }
   return {get v(){return v;},disari,gelenOku,iceri,get kayitli(){return kayitli;},o,G,kelimeler,grubu,gruplar,kaydet,basla,devam,birak,kapat,ilerle,sec,yardim,kelimeGoruldu,
-    zamaniGelen,tekrarSirasi,uzunAra,tekrarBasla,acik,siradakiGrup,sizinti,biliyor,asamaAc,saat,konusmalar,bolumler,quizler,Q,quizHazir,quizBasla,quizYarim,siradakiQuiz,yildiz,QUIZ,soyledi,soyleAc,konusmaKelime,konusmaHazir,siradakiKonusma,konusmaBitti,koseler,koseHazir,siradakiKose,koseBitti,hikayeler,hikayeHazir,hikayeBitti,parca,cumleler,cumleSorulari,cumleBildi,bugun,hafta,gunYaz,sevdigim,grupTamam,dinlenecek,yaziSorulari,yaziBildi,acikMi,deneyim,
+    zamaniGelen,tekrarSirasi,uzunAra,tekrarBasla,acik,siradakiGrup,sizinti,biliyor,asamaAc,saat,konusmalar,bolumler,quizler,Q,quizHazir,quizBasla,quizYarim,siradakiQuiz,yildiz,QUIZ,soyledi,soyleAc,konusmaKelime,konusmaHazir,siradakiKonusma,konusmaBitti,koseler,koseHazir,siradakiKose,koseBitti,hikayeler,hikayeHazir,siradakiHikaye,hikayeBitti,parca,cumleler,cumleSorulari,cumleBildi,bugun,hafta,gunYaz,sevdigim,grupTamam,dinlenecek,yaziSorulari,yaziBildi,acikMi,deneyim,
     ozetKelimeler(){const s=o();return s.tur==='tekrar'?s.kelimeler:G(s.grup).kelimeler.filter(w=>biliyor(w.id)).map(w=>w.id);},
     sessizMod(a){v.sessiz=!!a;kaydet();}};
 }

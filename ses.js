@@ -92,8 +92,10 @@ window.Ses=(function(){
       [[660,0],[880,.11]].forEach(([f,a])=>{const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;g.gain.setValueAtTime(0,t+a);g.gain.linearRampToValueAtTime(.09,t+a+.015);g.gain.exponentialRampToValueAtTime(.0008,t+a+.32);o.connect(g);g.connect(ctx.destination);o.start(t+a);o.stop(t+a+.34);});
     }catch{}
   }
+  // Arama, ekranın kapanması veya başka uygulama sesi yarıda keserse sayfaya haber verilir; sayfa nasıl sürdürüleceğini gösterir.
+  function kes(){const c=odakta;sus();if(c)haber('kesildi');}
   window.addEventListener('pagehide',sus);
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)return;sus();try{if(ctx&&ctx.state==='running')ctx.suspend();}catch{}});
-  window.sesKes=sus;                     // Android: telefon çaldığında ses odağı kaybolur.
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)return;kes();try{if(ctx&&ctx.state==='running')ctx.suspend();}catch{}});
+  window.sesKes=kes;                     // Android: telefon çaldığında ses odağı kaybolur.
   return {cal,sus,ac,dil,tin,dinle:f=>dinleyen.add(f),get calan(){return !!suan||!!bekleme;}};
 })();

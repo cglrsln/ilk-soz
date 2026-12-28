@@ -259,3 +259,11 @@ body[data-sayfa=bolum] #ust{z-index:3}body[data-sayfa=bolum] #alt{display:none}
 .dar3 .secenek .alt{font-size:min(1rem,4.9vw);overflow-wrap:break-word;hyphens:none}
 .dar3 .yazili>.secenek .rozet{right:auto;left:6px;top:6px;width:38px;height:38px}.dar3 .yazili>.secenek .alt{padding:4px 10px 4px 12px}
 .dar3 .secenek .alt.uzunSoz{font-size:min(.95rem,4.6vw);padding-left:10px;padding-right:4px}
+
+/* ---- 3.4: yarıda kalan ses, yoldaki hikâyeler */
+.kaldigi{background:var(--altin)!important;color:#422907!important;border-color:#c98612!important;box-shadow:0 0 0 6px #ffe3a6}
+.hikKapak img{position:static!important;transform:none!important;width:100%;height:100%!important;max-width:none!important;object-fit:cover}.durak.hikD .durakResim{border-radius:26%}.durak.hikD .durakResim>img{border-radius:22%}.durak.hikD.kilit .durakResim::after{border-radius:22%}
+.ozetKutu p{display:grid;gap:1px;margin:0;padding:8px 0;text-align:left;border-bottom:1.5px solid var(--cizgi);overflow-wrap:anywhere}.ozetKutu p:last-child{border:0}.ozetKutu span{color:var(--yumusak)}
+.iri #ana.dinlet{gap:5px;padding-top:2px}.iri #ana.dinlet .foto{width:min(44%,16vh)}.iri #ana.dinlet .buyukSoz{font-size:min(1.7rem,11vw)}.iri #ana.dinlet .okunus{margin-top:2px;padding:3px 8px 6px}.iri #ana.dinlet .okunus b{font-size:min(1.7rem,11vw)}
+@media (max-width:400px){.iri body[data-sayfa=soru] .ust-dg svg{display:none}}
+#ana.sik{gap:5px;padding-top:2px}#ana.sik .buyukSoz{font-size:min(1.7rem,11vw);line-height:1.12}#ana.sik .okunus{margin-top:2px;padding:3px 8px 6px}#ana.sik .okunus b{font-size:min(1.7rem,11vw);line-height:1.15}#ana.sik2 .foto{display:none}#ana.sik2 .buyukSoz,#ana.sik2 .okunus b{font-size:min(1.45rem,9vw)}
