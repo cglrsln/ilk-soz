@@ -35,7 +35,7 @@ function parcaSec(b){
   const y=$$('.yuva .parca')[kr.n];$('b',y).textContent=p[i][0];y.classList.remove('sirada');y.classList.add('dolu');kr.n++;
   const s=$$('.yuva .parca')[kr.n];if(s){s.classList.add('sirada');return;}
   S().bitti=true;if(!sessiz())Ses.tin();if(!kr.yardim)D().cumleBildi(kr.k);
-  $('.kurSec').outerHTML=okunusKutu(kr.k);$('.parcalar').classList.remove('bos');$('#alt').innerHTML=ana('kurIleri','Devam et');
+  $('.kurSec').outerHTML=okunusKutu(kr.k);$('.parcalar').classList.remove('bos');U.altYaz(ana('kurIleri','Devam et'));
   soyle([500,enId(kr.k),800,...az('tr.kose_kur_dogru',2)],{sonra:devamBekle});
 }
 function kurYardim(sessizce){
@@ -85,7 +85,7 @@ function ayniSec(b){
   if(S().bitti)return;S().bitti=true;const [x,y]=S().cift,ayni=x===y,d=(b.dataset.d==='1')===ayni,buyuk=w=>w[0].toUpperCase()+w.slice(1);
   $$('.ayniSec button').forEach(z=>{z.disabled=true;z.classList.toggle('dogru',(z.dataset.d==='1')===ayni);});
   $('#ayniSonuc').innerHTML=(ayni?[x]:[x,y]).map(w=>`<span class="ciftSoz"><b lang="en-US">${buyuk(w)}</b><small>${IC.cift[w]}</small></span>`).join('');
-  $('#alt').innerHTML=ana('ayniIleri','Devam et');if(d&&!sessiz())Ses.tin();
+  U.altYaz(ana('ayniIleri','Devam et'));if(d&&!sessiz())Ses.tin();
   soyle(d?[500,...az('tr.kose_ayni_dogru',2,300),...S().liste]:[ayni?'tr.kose_aynisi':'tr.kose_farkli',350,...S().liste],{sonra:devamBekle});
 }
 function ayniIleri(){if(ks.c+1<ks.l[ks.i].c.length){ks.c++;kose();}else koseIleri();}
@@ -127,7 +127,7 @@ function sayiSec(b){
   const q=sy.l[sy.i];if(S().bitti)return;
   if(b.dataset.k!==q.k){b.classList.add('salla');$(`.sayiSec [data-k="${q.k}"]`).classList.add('isik');soyle(['tr.'+q.k+'.yardim',350,enId(q.k)],{zorla:true});return;}
   S().bitti=true;b.classList.remove('isik');b.classList.add('dogru');$$('.sayiSec button').forEach(x=>{x.disabled=true;});$('#sayiSonuc').innerHTML=`<span class="ciftSoz"><b lang="en-US">${K(q.k).en}</b></span>`+okunusKutu(q.k);
-  $('#alt').innerHTML=ana('sayiIleri','Devam et');Ses.tin();soyle([500,enId(q.k)],{sonra:devamBekle});
+  U.altYaz(ana('sayiIleri','Devam et'));Ses.tin();soyle([500,enId(q.k)],{sonra:devamBekle});
 }
 
 // ---------- Cümle kurma çalışması ----------
@@ -364,7 +364,7 @@ async function kopyala(m){
   const t=document.createElement('textarea');let ok=false;t.value=m;t.style.cssText='position:fixed;opacity:0';document.body.append(t);t.select();try{ok=document.execCommand('copy');}catch{}t.remove();return ok;
 }
 // ---------- Deneme özeti: uzaktaki denemeciden bilgi almak için. Ad, sağlık kartı ve kişisel bilgi içermez; kendisi göndermezse cihazda kalır. ----------
-const SURUM='3.4.0';
+const SURUM='3.5.0';
 let oz='';
 function ozetYaz(){
   const d=D(),v=d.v,W=Object.entries(v.kelime).filter(([k])=>K(k)),top=a=>W.reduce((n,[,w])=>n+(w[a]||0),0),biten=d.gruplar.filter(g=>v.gruplar[g.id]&&v.gruplar[g.id].bitti),a=d.acik();
