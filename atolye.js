@@ -179,7 +179,7 @@ function hikayeler(){
   soyle(az('tr.hik',2));
 }
 const hikId=(c,i)=>`en.hik_${c.id}_${i}.normal`;
-function hikayeAc(id){hk={c:D().hikayeler.find(x=>x.id===id),i:0};hikaye();}
+function hikayeAc(id){hk={c:D().hikayeler.find(x=>x.id===id),i:0};U.resimAc(hk.c.satirlar.map(s=>s.k+'-1'));hikaye();}
 function hikaye(){
   const {c,i}=hk,s=c.satirlar[i];if(!s){hikayeSon();return;}
   ekran('hikaye',{ust:dg('geri','Geri','geri','ust-dg')+noktalar(i,c.satirlar.length)+sagBos,icerik:`${i?'':`<h1>${c.ad}</h1>`}<article class="kitap"><div class="foto">${resim(s.k)}</div><p class="hikEn" lang="en-US" data-dil="en">${s.en}</p><p class="hikOk">${s.o}</p><p class="hikTr" data-dil="tr">${s.tr}</p></article>`,
@@ -364,7 +364,7 @@ async function kopyala(m){
   const t=document.createElement('textarea');let ok=false;t.value=m;t.style.cssText='position:fixed;opacity:0';document.body.append(t);t.select();try{ok=document.execCommand('copy');}catch{}t.remove();return ok;
 }
 // ---------- Deneme özeti: uzaktaki denemeciden bilgi almak için. Ad, sağlık kartı ve kişisel bilgi içermez; kendisi göndermezse cihazda kalır. ----------
-const SURUM='3.5.0';
+const SURUM='3.6.0';
 let oz='';
 function ozetYaz(){
   const d=D(),v=d.v,W=Object.entries(v.kelime).filter(([k])=>K(k)),top=a=>W.reduce((n,[,w])=>n+(w[a]||0),0),biten=d.gruplar.filter(g=>v.gruplar[g.id]&&v.gruplar[g.id].bitti),a=d.acik();
