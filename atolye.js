@@ -259,12 +259,12 @@ const kisimBitti=k=>k.bolumler.every(bolumBitti);
 function basardim(){
   const v=D().v,n=Object.keys(v.kelime).filter(K).length,g=Object.keys(v.gunler).length,k=Object.keys(v.konusma).length+Object.keys(v.hikaye).length;
   ekran('basardim',{ust:geriUst,icerik:`<h1>Başardıklarım</h1><div class="sayilar"><span><b>${n}</b><small>söz</small></span><span><b>${g}</b><small>gün</small></span><span><b>${k}</b><small>konuşma ve hikâye</small></span></div><section class="kutu haftaKutu"><h2>Bu hafta</h2>${haftaSerit()}</section>
-    ${IC.kisimlar.map(x=>{const t=kisimBitti(x),b=x.bolumler.filter(bolumBitti).length;return `<section class="kutu kisim${t?' tamam':''}"><header><h2>${x.ad}</h2>${t?dg('belge','Belgem','kupa','belgeDg',`data-g="${x.id}"`):`<small>${b} / ${x.bolumler.length}</small>`}</header><ul>${x.bolumler.map(y=>{const d=bolumBitti(y);return `<li class="${d?'tamam':''}"><i>${d?svg('tamam'):''}</i>${IC.yap[y]}</li>`;}).join('')}</ul></section>`;}).join('')}`});
+    ${IC.kisimlar.map(x=>{const t=kisimBitti(x)||!!D().v.belge[x.id],b=x.bolumler.filter(bolumBitti).length;return `<section class="kutu kisim${t?' tamam':''}"><header><h2>${x.ad}</h2>${t?dg('belge','Belgem','kupa','belgeDg',`data-g="${x.id}"`):`<small>${b} / ${x.bolumler.length}</small>`}</header><ul>${x.bolumler.map(y=>{const d=bolumBitti(y);return `<li class="${d?'tamam':''}"><i>${d?svg('tamam'):''}</i>${IC.yap[y]}</li>`;}).join('')}</ul></section>`;}).join('')}`});
   soyle(az('tr.yapabil',2));
 }
 function belge(id){
-  const x=IC.kisimlar.find(k=>k.id===id),ad=D().v.kart.ad,n=D().gruplar.filter(g=>x.bolumler.includes(g.bolum)).length*3;D().v.belge[id]=D().v.belge[id]||D().saat();D().kaydet();
-  ekran('belgeSayfa',{ust:geriUst,icerik:`<article class="belge"><img src="${dosya('rozet-kupa.webp')}" alt=""><small>Başarı belgesi</small><h1>${x.ad}</h1>${ad?`<p class="belgeAd">${kacis(ad)}</p>`:''}<p>${n} söz öğrendi. ${x.bolumler.length} bölümü tamamladı.</p><time>${new Date(D().v.belge[id]).toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'})}</time><span class="belgeImza">İlk Söz</span></article>`,alt:(ad?'':dg('kartYaz','Adımı ekle','yazi','ikincil'))+(basilir()?dg('belgeBas','Kâğıda bas','yazici','ikincil'):'')});
+  const x=IC.kisimlar.find(k=>k.id===id),ad=D().v.kart.ad,n=D().gruplar.filter(g=>x.bolumler.includes(g.bolum)&&D().grupTamam(g)).length*3;D().v.belge[id]=D().v.belge[id]||D().saat();D().kaydet();
+  ekran('belgeSayfa',{ust:geriUst,icerik:`<article class="belge"><img src="${dosya('rozet-kupa.webp')}" alt=""><small>Başarı belgesi</small><h1>${x.ad}</h1>${ad?`<p class="belgeAd">${kacis(ad)}</p>`:''}<p>${n} söz öğrendi. ${x.bolumler.filter(bolumBitti).length} bölümü tamamladı.</p><time>${new Date(D().v.belge[id]).toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'})}</time><span class="belgeImza">İlk Söz</span></article>`,alt:(ad?'':dg('kartYaz','Adımı ekle','yazi','ikincil'))+(basilir()?dg('belgeBas','Kâğıda bas','yazici','ikincil'):'')});
   soyle(['tr.belge']);
 }
 const yeniBelge=b=>{const x=IC.kisimlar.find(k=>k.bolumler.includes(b));return x&&kisimBitti(x)&&!D().v.belge[x.id]?x.id:'';};
@@ -364,7 +364,7 @@ async function kopyala(m){
   const t=document.createElement('textarea');let ok=false;t.value=m;t.style.cssText='position:fixed;opacity:0';document.body.append(t);t.select();try{ok=document.execCommand('copy');}catch{}t.remove();return ok;
 }
 // ---------- Deneme özeti: uzaktaki denemeciden bilgi almak için. Ad, sağlık kartı ve kişisel bilgi içermez; kendisi göndermezse cihazda kalır. ----------
-const SURUM='3.6.0';
+const SURUM='3.7.0';
 let oz='';
 function ozetYaz(){
   const d=D(),v=d.v,W=Object.entries(v.kelime).filter(([k])=>K(k)),top=a=>W.reduce((n,[,w])=>n+(w[a]||0),0),biten=d.gruplar.filter(g=>v.gruplar[g.id]&&v.gruplar[g.id].bitti),a=d.acik();

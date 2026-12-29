@@ -3,6 +3,7 @@
 (function(kok){
 const ANAHTAR='ilk-soz-v5', ESKI='ilk-soz-grup-v4', ARALIK=[1,3,7,14,30,60,120], GUN=86400000;
 const ASAMALAR=['tanit0','tanit1','cift','mola2','tanit2','uclu','kur','bul','baska','soyle','kapanis'];
+const TASINAN=['acil','gunaydin','esya','turkce'];
 const SAHNE=['kur','bul'], SORULU=['cift','uclu','kur','bul','baska','soyle'];
 // Bardak ile içindeki sıvı aynı soruda karışmasın.
 const KARISIR=[['glass','milk'],['glass','tea'],['glass','water'],['woman','mother'],['man','father'],['child','baby'],['tea','tea_p'],['water','water_p'],['coffee','coffee_p'],
@@ -56,6 +57,8 @@ function kur(icerik,depo,saat=()=>Date.now(),rast=Math.random){
         // İçerikten çıkarılmış bir kelime kayıtta kalır ama yeni soruya giremez.
         for(const [a,o] of Object.entries(v.oturumlar))if(o.soru&&[o.soru.k,...o.soru.secenek].some(k=>!kelimeler[k]))delete v.oturumlar[a];
         if(v.aktif&&!v.oturumlar[v.aktif])v.aktif=null;
+        // Yarım kalan günün sahneleri sürümle kaymış olabilir: en yakın sahne başından sürer.
+        for(const [id,i] of Object.entries(v.gunYer)){const c=konusmalar.find(c=>c.id===id),l=c?c.turlar.flatMap((t,j)=>t.yer?[j]:[]):[];if(!l.includes(i)){const y=l.sort((a,b)=>Math.abs(a-i)-Math.abs(b-i))[0];if(y)v.gunYer[id]=y;else delete v.gunYer[id];}}
         return;}}catch{}
       try{depo.yaz(ANAHTAR+'-yedek',ham);}catch{}
     }
@@ -242,7 +245,8 @@ function kur(icerik,depo,saat=()=>Date.now(),rast=Math.random){
   const quizler=bolumler.flatMap((b,i)=>[{id:'q_'+b.id,bolum:b.id,no:i},...(DURAK[b.id]?[{id:DURAK[b.id],bolum:b.id,no:i,eski:true}]:[])]);
   const grupTamam=g=>{const x=v.gruplar[g.id];return !!(x&&(x.bitti||x.gorselBitti));};
   const Q=id=>quizler.find(q=>q.id===id);
-  const quizHazir=q=>gruplar.filter(g=>g.bolum===q.bolum).every(grupTamam)&&taninanlar(q).length>=QUIZ;
+  // Bir kez açılmış test açık kalır: bölüme sonradan taşınan ders, kazanılmış yıldızları kilitlemez.
+  const quizHazir=q=>(!!v.quiz[q.id]||gruplar.filter(g=>g.bolum===q.bolum).every(grupTamam))&&taninanlar(q).length>=QUIZ;
   function taninanlar(q){const l=bolumler.slice(0,q.no+1).map(b=>b.id);return Object.keys(v.kelime).filter(k=>grubu[k]&&(q.eski?l.includes(grubu[k].bolum):grubu[k].bolum===q.bolum));}
   const yildiz=s=>s.dogru>=QUIZ?3:s.dogru>=QUIZ/2?2:1;
   // Her dersten sırayla birer kelime; zorlananlar ve uzun süredir sorulmayanlar öne gelir.
@@ -319,7 +323,8 @@ function kur(icerik,depo,saat=()=>Date.now(),rast=Math.random){
   const acikMi=g=>g.onkosul.every(biliyor);
   const deneyim=()=>Object.values(v.gruplar).filter(g=>g.bitti).length;     // Uygulamaya alışan öğrenciye daha kısa yönerge.
   // Bitmiş bir bölüme sonradan eklenen ders öğrenciyi geri çekmez: önce süren yol, o ders en sonda gelir. Yolda her zaman açıktır.
-  function siradakiGrup(){const l=gruplar.filter(g=>!(v.gruplar[g.id]&&v.gruplar[g.id].bitti)&&g.onkosul.every(biliyor));return l.find(g=>!v.bolumBitti[g.bolum])||l[0]||null;}
+  // 3.7.0'da başka bölüme taşınan dersler bunun dışındadır: hiç görülmemişse sırası gelince önerilir, sona kalmaz.
+  function siradakiGrup(){const l=gruplar.filter(g=>!(v.gruplar[g.id]&&v.gruplar[g.id].bitti)&&g.onkosul.every(biliyor));return l.find(g=>!v.bolumBitti[g.bolum]||TASINAN.includes(g.id))||l[0]||null;}
   function devam(a){v.aktif=a;const s=o();if(a!=='tekrar'&&a!=='quiz'){v.grup=a;return basla(a);}v.son=saat();kaydet();return s;}
   // Soru ekranına girecek bütün İngilizce daha önce tanıtılmış mı? Test ve ekran bunu denetler.
   function sizinti(){
