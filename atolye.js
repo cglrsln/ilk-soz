@@ -2,7 +2,7 @@
 // Dersleri tamamlayan çalışmalar: küçük sırlar, ses köşeleri, cümle kurma, harfler, hikâyeler, sözlük, sağlık kartı, başarılar.
 // uygulama.js ortak araçları (ekran, ses, düğme) verir; buradaki hiçbir çalışma ders kaydını değiştirmez, yalnızca tamamlandığını yazar.
 window.Atolye=function(U){
-const {$,$$,IC,ekran,soyle,dg,ana,svg,resim,dosya,K,sessiz,okunusKutu,heceler,az,zamanla,devamBekle,kutucuk,rozetli,kacis,enId,sadeUst,geriUst,sigdir,parlat,noktalar,kisi,simge}=U;
+const {$,$$,IC,ekran,soyle,dg,ana,svg,resim,dosya,K,sessiz,okunusKutu,heceler,az,zamanla,devamBekle,kutucuk,rozetli,kacis,enId,sadeUst,geriUst,sigdir,parlat,noktalar,kisi,simge,afis}=U;
 const D=()=>U.D,S=()=>U.S,C=IC.cumleler;
 const karistir=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 const sure=id=>((window.SES_LISTESI||{})[id]||{}).sure||1.5;
@@ -175,7 +175,7 @@ async function harfOku(){
 // ---------- Hikâyeler: resimli kitap. Soru yok; yalnızca dinlenir. ----------
 let hk=null;
 function hikayeler(){
-  ekran('hikayeler',{ust:geriUst,icerik:`<h1>Kısa hikâyeler</h1>${kutuDizi('hikayeAc',D().hikayeler,c=>D().hikayeHazir(c),c=>!!D().v.hikaye[c.id])}`});
+  ekran('hikayeler',{ust:geriUst,icerik:`${afis('Kısa hikâyeler','aksam')}${kutuDizi('hikayeAc',D().hikayeler,c=>D().hikayeHazir(c),c=>!!D().v.hikaye[c.id])}`});
   soyle(az('tr.hik',2));
 }
 const hikId=(c,i)=>`en.hik_${c.id}_${i}.normal`;
@@ -258,7 +258,7 @@ const bolumBitti=b=>D().gruplar.filter(g=>g.bolum===b).every(D().grupTamam);
 const kisimBitti=k=>k.bolumler.every(bolumBitti);
 function basardim(){
   const v=D().v,n=Object.keys(v.kelime).filter(K).length,g=Object.keys(v.gunler).length,k=Object.keys(v.konusma).length+Object.keys(v.hikaye).length;
-  ekran('basardim',{ust:geriUst,icerik:`<h1>Başardıklarım</h1><div class="sayilar"><span><b>${n}</b><small>söz</small></span><span><b>${g}</b><small>gün</small></span><span><b>${k}</b><small>konuşma ve hikâye</small></span></div><section class="kutu haftaKutu"><h2>Bu hafta</h2>${haftaSerit()}</section>
+  ekran('basardim',{ust:geriUst,icerik:`${afis('Başardıklarım','sabah')}<div class="sayilar"><span><b>${n}</b><small>söz</small></span><span><b>${g}</b><small>gün</small></span><span><b>${k}</b><small>konuşma ve hikâye</small></span></div><section class="kutu haftaKutu"><h2>Bu hafta</h2>${haftaSerit()}</section>
     ${IC.kisimlar.map(x=>{const t=kisimBitti(x)||!!D().v.belge[x.id],b=x.bolumler.filter(bolumBitti).length;return `<section class="kutu kisim${t?' tamam':''}"><header><h2>${x.ad}</h2>${t?dg('belge','Belgem','kupa','belgeDg',`data-g="${x.id}"`):`<small>${b} / ${x.bolumler.length}</small>`}</header><ul>${x.bolumler.map(y=>{const d=bolumBitti(y);return `<li class="${d?'tamam':''}"><i>${d?svg('tamam'):''}</i>${IC.yap[y]}</li>`;}).join('')}</ul></section>`;}).join('')}`});
   soyle(az('tr.yapabil',2));
 }
@@ -364,7 +364,7 @@ async function kopyala(m){
   const t=document.createElement('textarea');let ok=false;t.value=m;t.style.cssText='position:fixed;opacity:0';document.body.append(t);t.select();try{ok=document.execCommand('copy');}catch{}t.remove();return ok;
 }
 // ---------- Deneme özeti: uzaktaki denemeciden bilgi almak için. Ad, sağlık kartı ve kişisel bilgi içermez; kendisi göndermezse cihazda kalır. ----------
-const SURUM='3.9.0';
+const SURUM='4.0.0';
 let oz='';
 function ozetYaz(){
   const d=D(),v=d.v,W=Object.entries(v.kelime).filter(([k])=>K(k)),top=a=>W.reduce((n,[,w])=>n+(w[a]||0),0),biten=d.gruplar.filter(g=>v.gruplar[g.id]&&v.gruplar[g.id].bitti),a=d.acik();
@@ -400,7 +400,7 @@ function calisma(){
   const d=D(),n=Object.keys(d.v.kelime).length,kon=d.konusmalar.some(c=>d.konusmaHazir(c)),hik=d.hikayeler.some(c=>d.hikayeHazir(c)),cum=d.cumleler().length;
   const kutu=(is,ad,renk,acik=true,not='')=>`<button type="button" class="calKutu r-${renk}" data-is="${is}" ${acik?'':'disabled'}><span class="evIk">${simge(SIMGE[is]||is)}</span><b>${ad}</b>${acik?'':`<small>${not}</small>`}</button>`;
   const kisim=(ad,...k)=>`<section class="calKisim"><h2>${ad}</h2><div class="calKutular">${k.join('')}</div></section>`;
-  ekran('calisma',{ust:sadeUst(),icerik:`<h1>Çalışmalar</h1>${kisim('Dinle ve konuş',kutu('konusmalar','Konuşmalar','kiremit',kon,'Biraz sonra'),kutu('hikayeler','Hikâyeler','mavi',hik,'Biraz sonra'),kutu('sesler','Ses köşesi','mor',!sessiz(),'Ses kapalı'),kutu('sayiCalis','Sayıları duy','turkuaz',!sessiz()&&bilinenSayi().length>2,sessiz()?'Ses kapalı':'Biraz sonra'))}${kisim('Oku ve kur',kutu('cumleCalis','Cümle kur','yesil',cum>2,'Biraz sonra'),kutu('sirlar','Küçük sırlar','altin'),kutu('harfler','Harfler','turkuaz'),kutu('yaziCalis','Yazıları tanı','gul',n>4,'Beş kelime sonra'))}${kisim('Bana özel',kutu('ben','Kendimi tanıtıyorum','mavi'),kutu('defter','Defterim','kiremit',n>0,'İlk dersten sonra'),kutu('sozluk','Sözlük','gri'),kutu('basardim','Başardıklarım','altin'))}`});
+  ekran('calisma',{ust:sadeUst(),icerik:`${afis('Çalışmalar','gunduz')}${kisim('Dinle ve konuş',kutu('konusmalar','Konuşmalar','kiremit',kon,'Biraz sonra'),kutu('hikayeler','Hikâyeler','mavi',hik,'Biraz sonra'),kutu('sesler','Ses köşesi','mor',!sessiz(),'Ses kapalı'),kutu('sayiCalis','Sayıları duy','turkuaz',!sessiz()&&bilinenSayi().length>2,sessiz()?'Ses kapalı':'Biraz sonra'))}${kisim('Oku ve kur',kutu('cumleCalis','Cümle kur','yesil',cum>2,'Biraz sonra'),kutu('sirlar','Küçük sırlar','altin'),kutu('harfler','Harfler','turkuaz'),kutu('yaziCalis','Yazıları tanı','gul',n>4,'Beş kelime sonra'))}${kisim('Bana özel',kutu('ben','Kendimi tanıtıyorum','mavi'),kutu('defter','Defterim','kiremit',n>0,'İlk dersten sonra'),kutu('sozluk','Sözlük','gri'),kutu('basardim','Başardıklarım','altin'))}`});
   soyle(az('tr.calisma2',2));
 }
 const geri={cumleKur(){if(kr&&kr.cumle){if(cl.i){cl.i--;cumle();}else calisma();return;}if(!koseGeri())U.cik();},kose(){if(!koseGeri())U.cik();},ayni(){if(!koseGeri())U.cik();},koseSon(){U.isler.koseTamam();},koseListe:calisma,cumleSon:calisma,harfler:calisma,harfAd:harfler,hikayeler:calisma,hikaye(){if(hk.i){hk.i--;hikaye();}else U.cik();},hikayeSon(){U.isler.hikTamam();},

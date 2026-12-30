@@ -26,7 +26,7 @@ const ikon={
  el:'<path d="M9 11V4.500a1.700 1.700 0 0 1 3.400 0V10l5 1.200c1.700.4 2.600 1.700 2.300 3.400l-.8 4c-.3 1.500-1.300 2.400-2.900 2.400h-4c-1.200 0-2-.4-2.700-1.400L5.500 14.500c-.9-1.400.9-2.900 2.200-1.700L9 14z" fill="#fff"/>'
 };
 const svg=(n,c='')=>`<svg class="ik ${c}" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round">${ikon[n]}</svg>`;
-const logo=`<span class="logo"><svg aria-hidden="true" viewBox="0 0 52 52" fill="none"><path d="M4 30Q4 7 26 6Q50 6 48 29Q46 47 24 45L12 50L13 42Q4 38 4 30" fill="#096354"/><path d="M12 31h28M16 36h17" stroke="#fff5cf" stroke-width="2.800" stroke-linecap="round"/><path d="M16 28a10 10 0 0 1 20 0z" fill="#ffc14a"/><path d="M26 12v3m-11 2 2 2m20-2-2 2M11 25h2m26 0h2" stroke="#ffc14a" stroke-width="2.800" stroke-linecap="round"/></svg>İlk Söz</span>`;
+const logo=`<span class="logo"><svg aria-hidden="true" viewBox="0 0 52 52" fill="none"><path d="M4 30Q4 7 26 6Q50 6 48 29Q46 47 24 45L12 50L13 42Q4 38 4 30" fill="#0b5a47"/><path d="M12 31h28M16 36h17" stroke="#fff5cf" stroke-width="2.800" stroke-linecap="round"/><path d="M16 28a10 10 0 0 1 20 0z" fill="#f0be55"/><path d="M26 12v3m-11 2 2 2m20-2-2 2M11 25h2m26 0h2" stroke="#f0be55" stroke-width="2.800" stroke-linecap="round"/></svg>İlk Söz</span>`;
 const dosya=n=>window.PAKET?window.PAKET.medya[n]:'medya/'+n;
 const kacis=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const dg=(is,yazi,ik,sinif='',ek='')=>`<button type="button" class="${sinif}" data-is="${is}" ${ek}>${ik?svg(ik):''}<span>${yazi}</span></button>`;
@@ -56,7 +56,16 @@ function ekran(ad,{ust='',icerik,alt='',sinif=''}){
   $('#duyuru').textContent='';
   $$('.buyukSes .ik').forEach(x=>x.insertAdjacentHTML('afterend',`<i class="dalga" aria-hidden="true">${'<i></i>'.repeat(5)}</i>`));   // İngilizce çalarken hoparlörün yerinde oynar.
   const kay=$('#ana');kay.scrollTop=0;window.scrollTo(0,0);kay.focus({preventScroll:true});
-  serit();
+  serit();albumSigdir();
+}
+// Küçük resimlerin altındaki uzun kelime (Süpermarket) ortadan bölünmez: yazı biraz küçülür, yetmezse iki sütuna geçilir.
+function albumSigdir(){
+  for(const l of $$('.ikili')){
+    const y=[...l.querySelectorAll('.albumKart>b,.albumKart>span')];l.classList.remove('genis');y.forEach(e=>e.style.fontSize='');if(!y.length)continue;
+    const oran=()=>{l.classList.add('olc');const o=Math.min(1,...y.map(e=>{const k=e.parentNode,c=getComputedStyle(k);return (k.clientWidth-1-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight))/e.getBoundingClientRect().width;}));l.classList.remove('olc');return o;};
+    let o=oran();if(o<1&&Math.min(...y.map(e=>parseFloat(getComputedStyle(e).fontSize)))*o<13.6){l.classList.add('genis');o=oran();}
+    for(let i=0;o<1&&i<4;i++,o=oran())y.forEach(e=>e.style.fontSize=Math.floor(parseFloat(getComputedStyle(e).fontSize)*Math.min(o,.995)*10)/10+'px'); // yazı küçülünce harf aralığı değişir: sığana dek yeniden ölç
+  }
 }
 // Dokunulan düğme kapanınca ekran okuyucu sayfanın başına dönmesin: sıradaki yeşil düğmeye geçer.
 function altYaz(h){$('#alt').innerHTML=h;$('#alt .ana')?.focus({preventScroll:true});}
@@ -145,10 +154,11 @@ function ev(){
       <div class="kapakYazi">${tamam?`<span class="etiket tamamEt">${svg('tamam')}Bugünlük tamam</span>`:`<span class="etiket">${ust||bolumNo(B.id)+'. bölüm · '+B.ad}</span>`}<h1>${ad}</h1>${ilk?'':adimlar(B.id,(kk||qq||uu||g).id)}${ana(is,yazi,ik,`data-g="${(ss||kk||uu||hh||qq||g).id}"`)}${ikinci}</div></article>${ilk?'':`<button type="button" class="haftaDg" data-is="basardim" aria-label="Başardıklarım">${A.haftaSerit()}${svg('kupa')}</button>`+evKutulari()}${v.sessiz&&ilk?'<p class="not">Resimlerle çalışıyorsun. Ses kapalı.</p>':''}${D.kayitli?'':'<p class="not">Bu cihazda ilerleme kaydedilemiyor.</p>'}`,
     alt:eklenebilir()&&(ilk?elma:!elma&&bitti)?dg('telefonaEkle','Telefonuma ekle','resim','ikincil'):'',sinif:'ev'+(ilk?' ilk':'')+(ikinci?' iki':'')});
 }
+const afis=(ad,r)=>`<header class="afis"><img src="${dosya('selam-'+r+'.webp')}" alt="" draggable="false"><h1>${ad}</h1></header>`; // panoramalı sayfa başlığı
 const simge=n=>`<img src="${dosya('simge-'+n+'.webp')}" alt="" draggable="false">`;
 function selamla(){                      // Günün saatine göre selam; yalnızca yüksek ekranda görünür.
   const t=new Date(D.saat()),s=t.getHours(),[y,r]=s>=5&&s<11?['Günaydın','sabah']:s>=11&&s<18?['İyi günler','gunduz']:['İyi akşamlar','aksam'];
-  return `<div class="selamla"><p><small>${t.toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'long'})}</small><b>${y}</b></p>${simge(r)}</div>`;
+  return `<div class="selamla"><p><small>${t.toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'long'})}</small><b>${y}</b></p><img src="${dosya('selam-'+r+'.webp')}" alt="" draggable="false"></div>`;
 }
 // Dört kutunun yeri hiç değişmez; henüz açılmayan kutu yerinde durur ve ne zaman açılacağını söyler.
 function evKutulari(){
@@ -633,7 +643,7 @@ async function konBastan(){
 function konusmalar(){
   const l=D.konusmalar.filter(c=>D.konusmaHazir(c)),yer=c=>D.G(c.sonra).bolum;
   const kutu=c=>`<button type="button" class="konKart${c.gun?' gunKart':''}" data-is="${c.gun?'konAc':'konusma'}" data-g="${c.id}"><img class="konManzara" src="${dosya('manzara-'+yer(c)+'.webp')}" alt="" loading="lazy" draggable="false"><span class="konYuz">${kisi(c)}</span>${rozetli(v_kon(c))}<b>${c.gun?'<small>Hayattan bir gün</small>':''}${c.ad}</b></button>`;
-  ekran('konusmalar',{ust:dg('geri','Geri','geri','ust-dg')+'<span class="orta"></span>',icerik:`<h1>Konuşmalar</h1>${IC.kisimlar.map(k=>{const x=l.filter(c=>k.bolumler.includes(yer(c)));return x.length?`<section class="calKisim"><h2>${k.ad}</h2><div class="konKartlar">${x.map(kutu).join('')}</div></section>`:'';}).join('')}`});
+  ekran('konusmalar',{ust:dg('geri','Geri','geri','ust-dg')+'<span class="orta"></span>',icerik:`${afis('Konuşmalar','gunduz')}${IC.kisimlar.map(k=>{const x=l.filter(c=>k.bolumler.includes(yer(c)));return x.length?`<section class="calKisim"><h2>${k.ad}</h2><div class="konKartlar">${x.map(kutu).join('')}</div></section>`:'';}).join('')}`});
 }
 // b verilirse yalnızca o bölümün öğrenilmiş sözleri çalar.
 async function radyo(b,bas=0){
@@ -794,7 +804,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('change',e=>{if(e.target.id==='dGrup')deneme.grup=e.target.value;});
 // ---------- Atölye: dersleri tamamlayan çalışmalar ----------
-const A=window.Atolye({get D(){return D;},get S(){return S;},get sayfa(){return sayfa;},get isler(){return isler;},set sesBasladi(f){sesBasladi=f;},$,$$,IC,ekran,soyle,dg,ana,svg,resim,dosya,K:k=>D.kelimeler[k],sessiz,okunusKutu,heceler,az,zamanla,devamBekle,kutucuk,rozetli,kacis,enId,sadeUst,geriUst:sadeUst(),sigdir,altYaz,parlat,noktalar,kisi,simge,sakin,cik,resimAc,sesSorunu,uyanik,git:x=>isler[x]({dataset:{}})});
+const A=window.Atolye({get D(){return D;},get S(){return S;},get sayfa(){return sayfa;},get isler(){return isler;},set sesBasladi(f){sesBasladi=f;},$,$$,IC,ekran,soyle,dg,ana,svg,resim,dosya,K:k=>D.kelimeler[k],sessiz,okunusKutu,heceler,az,zamanla,devamBekle,kutucuk,rozetli,kacis,enId,sadeUst,geriUst:sadeUst(),sigdir,altYaz,parlat,noktalar,kisi,afis,simge,sakin,cik,resimAc,sesSorunu,uyanik,git:x=>isler[x]({dataset:{}})});
 Object.assign(isler,A.isler,{koseTamam(){const q=A.kose.q;if(YOLDAN.includes(gelis[0]))yoldaIlerle('s:'+q.id);else if(gelis[0]==='koseListe')isler[q.tur==='ses'?'sesler':'sirlar']();else ev();},hikTamam(){if(YOLDAN.includes(gelis[0]))yoldaIlerle('h:'+A.hik.id);else if(gelis[0]==='hikayeler')isler.hikayeler();else ev();}});
 function geri(){
   if($('#sorun')){sorunuKapat();return true;}
@@ -811,7 +821,7 @@ function geri(){
   ev();return true;
 }
 window.geriDon=geri;
-window.addEventListener('resize',()=>{gorunum();$('#ana').classList.remove('dar1','dar2','dar3');sigdir();});
+window.addEventListener('resize',()=>{gorunum();$('#ana').classList.remove('dar1','dar2','dar3');sigdir();albumSigdir();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&geri())e.preventDefault();});
 gorunum();ev();
 if(window.CANLI&&navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
