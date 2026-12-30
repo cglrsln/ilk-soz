@@ -3,11 +3,11 @@
 (function(kok){
 const ANAHTAR='ilk-soz-v5', ESKI='ilk-soz-grup-v4', ARALIK=[1,3,7,14,30,60,120], GUN=86400000;
 const ASAMALAR=['tanit0','tanit1','cift','mola2','tanit2','uclu','kur','bul','baska','soyle','kapanis'];
-const TASINAN=['acil','gunaydin','esya','turkce'];
+const TASINAN=['acil','gunaydin','esya','turkce','cocuklar','kisa','yeter','yanima','tuzbal'];
 const SAHNE=['kur','bul'], SORULU=['cift','uclu','kur','bul','baska','soyle'];
 // Bardak ile içindeki sıvı aynı soruda karışmasın.
 const KARISIR=[['glass','milk'],['glass','tea'],['glass','water'],['woman','mother'],['man','father'],['child','baby'],['tea','tea_p'],['water','water_p'],['coffee','coffee_p'],
-  ['cat','two_cats'],['cat','three_cats'],['dog','two_dogs'],['apple','red_apple'],['apple','green_apple'],['bag','red_bag'],['hotel','where_hotel'],['bank','where_bank'],['restroom','where_restroom'],['doctor','medicine'],['doctor','hospital'],['two','two_cats'],['red','red_apple'],['doctor','need_doctor'],['sick','need_doctor'],['water','thirsty'],['drink','thirsty'],['eat','hungry'],['ambulance','hospital'],['ambulance','help']];
+  ['cat','two_cats'],['cat','three_cats'],['dog','two_dogs'],['apple','red_apple'],['apple','green_apple'],['bag','red_bag'],['hotel','where_hotel'],['bank','where_bank'],['restroom','where_restroom'],['doctor','medicine'],['doctor','hospital'],['two','two_cats'],['red','red_apple'],['doctor','need_doctor'],['sick','need_doctor'],['water','thirsty'],['drink','thirsty'],['eat','hungry'],['ambulance','hospital'],['ambulance','help'],['boy','child'],['girl','child'],['boy','man'],['girl','woman'],['baby','family'],['mother','family'],['father','family'],['child','family'],['wait','stop'],['wait','wait_p'],['come','come_in'],['go','straight'],['go','bye'],['okay','yes'],['okay','fine'],['more','tea'],['more','more_tea'],['enough','i_full'],['museum','bank'],['money','how_much'],['watch','what_time'],['television','watch_tv'],['umbrella','rain'],['umbrella','its_raining']];
 function kur(icerik,depo,saat=()=>Date.now(),rast=Math.random){
   const gruplar=icerik.gruplar, konusmalar=icerik.konusmalar||[], kelimeler={}, grubu={};
   for(const g of gruplar)for(const w of g.kelimeler){kelimeler[w.id]=w;grubu[w.id]=g;}

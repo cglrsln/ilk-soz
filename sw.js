@@ -1,5 +1,5 @@
-const AD='ilk-soz-web-715091ded5';
-self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(AD).then(c=>c.addAll(["./","icerik.js?v=715091ded5","stil.css?v=715091ded5","ses.js?v=715091ded5","ders.js?v=715091ded5","atolye.js?v=715091ded5","uygulama.js?v=715091ded5","serbest.js?v=715091ded5"])));});
+const AD='ilk-soz-web-08038fef26';
+self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(AD).then(c=>c.addAll(["./","icerik.js?v=08038fef26","stil.css?v=08038fef26","ses.js?v=08038fef26","ders.js?v=08038fef26","atolye.js?v=08038fef26","uygulama.js?v=08038fef26","serbest.js?v=08038fef26"])));});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(l=>Promise.all(l.filter(k=>k.startsWith('ilk-soz-web-')&&k!==AD).map(k=>caches.delete(k)))).then(()=>clients.claim())));
 self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);if(r.method!=='GET'||u.origin!==location.origin||r.headers.has('range'))return;
   const sakla=y=>{if(y.status===200){const k=y.clone();e.waitUntil(caches.open(AD).then(c=>c.put(r,k)).catch(()=>{}));}return y;};

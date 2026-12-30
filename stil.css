@@ -258,7 +258,7 @@ body[data-sayfa=bolum] #ust{z-index:3}body[data-sayfa=bolum] #alt{display:none}
 #sonuc.dolu{flex-wrap:wrap;gap:0 14px;align-items:baseline;max-width:100%;margin:0;padding:2px 6px;text-align:center;line-height:1.2}#sonuc.dolu b{min-width:0;max-width:100%;overflow-wrap:anywhere}#sonuc .oku{color:#a33b1c;font-weight:900}#sonuc .trk{flex-basis:100%;font-size:min(1.1rem,28px);color:var(--yumusak)}
 .dar3 .secenek .alt{font-size:min(1rem,4.9vw);overflow-wrap:break-word;hyphens:none}
 .dar3 .yazili>.secenek .rozet{right:auto;left:6px;top:6px;width:38px;height:38px}.dar3 .yazili>.secenek .alt{padding:4px 10px 4px 12px}
-.dar3 .secenek .alt.uzunSoz{font-size:min(.95rem,4.6vw);padding-left:10px;padding-right:4px}
+.dar3 .secenek .alt.uzunSoz{font-size:min(1.1rem,5.2vw);padding-left:10px;padding-right:4px}
 
 /* ---- 3.4: yarıda kalan ses, yoldaki hikâyeler */
 .kaldigi{background:var(--altin)!important;color:#422907!important;border-color:#c98612!important;box-shadow:0 0 0 6px #ffe3a6}
