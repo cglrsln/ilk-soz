@@ -381,7 +381,7 @@ h1,h2,.selamla b,.logo,.yolKisim,.kapakYazi h1,.konKart b,.belge h1,.belgeAd,.be
 .kontrast{--kenarA:#003a31}.kontrast .foto,.kontrast .masa{outline:0}.kontrast .etiket{color:#4a3000}.kontrast .selamla::after{background:#062c2bcc}.kontrast .evKutu,.kontrast .calKutu,.kontrast .genisKart{border:2.5px solid #000;background:var(--t2)}.kontrast .calKutu:disabled,.kontrast .evKutu:disabled{background:#eee}
 
 /* Sayfa başlığında panorama */
-.afis{position:relative;overflow:hidden;flex:none;width:100%;border-radius:26px;border:1.5px solid var(--kenarA);background:#1f5f68;min-height:104px;padding:14px 18px;display:grid;align-content:end;text-align:left}.afis>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 45%}.afis::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#062c2be0,#062c2bb3 60%,#062c2b26)}.afis h1{position:relative;z-index:1;color:#fff;font-size:min(1.8rem,8.6vw);overflow-wrap:anywhere}.kontrast .afis::after{background:#062c2bcc}
+.afis{position:relative;overflow:hidden;flex:none;width:100%;border-radius:26px;border:1.5px solid var(--kenarA);background:#1f5f68;min-height:104px;padding:14px 18px;display:grid;align-content:end;text-align:left}.afis>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 45%}.afis::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#062c2bc8,#062c2ba0 64%,#062c2b00)}.afis h1{position:relative;z-index:1;color:#fff;font-size:min(1.8rem,8.6vw);overflow-wrap:anywhere}.kontrast .afis::after{background:#062c2bcc}
 @media (max-height:700px){.afis{min-height:74px;padding:10px 16px}}@media (min-aspect-ratio:1/1) and (max-height:560px){.afis{min-height:58px}}
 .izle{border:1.5px solid var(--k)}
 /* Üç yazılı seçenek eşit yükseklikte (sonuncusu büyük kalıyordu). */
@@ -394,3 +394,22 @@ h1,h2,.selamla b,.logo,.yolKisim,.kapakYazi h1,.konKart b,.belge h1,.belgeAd,.be
 .konKisi .sahneR>.manz,.konKisi.kucukK .sahneR>.manz{width:100%;height:100%;max-width:100%}
 /* Uzun kelimeyi ölçme ve iki sütun (bkz. albumSigdir) */
 .ikili.olc .albumKart>b,.ikili.olc .albumKart>span{width:min-content;overflow-wrap:normal;word-break:normal}.ikili.genis{grid-template-columns:1fr 1fr}.ikili .albumKart{padding-left:4px;padding-right:4px}
+/* ---- 4.1: menü kutularında simge yerine kutuyu dolduran resim ---- */
+.calKutu:not(.x),html:not(.iri) .evKutu:not(.x),.iri .evKutu:not(.x){position:relative;overflow:hidden}
+.calKutu .evIk,html:not(.iri) .evKutu .evIk,.iri .evKutu .evIk{position:absolute;margin:0;width:auto;height:auto;border-radius:0;display:block}
+.calKutu .evIk{inset:0 0 0 0}.calKutu .evIk>img{position:absolute;left:0;top:0;width:100%;height:78%;object-fit:cover;object-position:50% 40%}
+.calKutu .evIk::after,.calKutu:disabled .evIk::after{content:"";position:absolute;inset:0;background:linear-gradient(#0000 26%,var(--t2) 66%)}
+.calKutu{justify-content:flex-end;min-height:138px}.calKutu>b,.calKutu>small{position:relative;z-index:1}
+html:not(.iri) .evKutu .evIk{inset:0 0 0 auto;width:46%}.evKutu .evIk>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.evKutu .evIk::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--t2) 18%,#0000 95%)}
+html:not(.iri) .evKutu{background:var(--t2);flex-direction:row;padding-right:0}.evKutu .evAd{position:relative;z-index:1}html:not(.iri) .evKutu .evAd{max-width:66%}
+.iri .evKutu .evIk{inset:0 0 auto 0;height:46%}.iri .evKutu .evIk::after{background:linear-gradient(#0000 20%,var(--t2))}.iri .evKutu{background:var(--t2);justify-content:flex-end;min-height:128px}
+.calKutu:not(:disabled) .evIk::before,html:not(.iri) .evKutu:not(:disabled) .evIk::before{content:none}
+.calKutu:disabled .evIk::after,.evKutu:disabled .evIk::after{background:#ece5d6d9}
+.genisKart>img{border-radius:50%;object-fit:cover;border:2px solid #ffffffb0}
+.kaynakList{margin:0;padding-left:1.1em;text-align:left;font-size:.85rem;overflow-wrap:anywhere}.kaynakList li{margin:.35em 0}
+.calKutu{padding-right:8px;padding-left:12px}
+.calKutu .evIk,html:not(.iri) .evKutu .evIk,.iri .evKutu .evIk{align-self:stretch;justify-self:stretch}
+.calKutu b{font-size:min(1.05rem,5.1vw)}@media (max-width:350px){.calKutu{padding-left:9px;padding-right:4px}}
+
+.evKutu:not(.x),.calKutu:not(.x){box-shadow:none}
