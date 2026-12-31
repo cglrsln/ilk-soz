@@ -121,7 +121,7 @@ span.kutucuk{display:flex;align-items:center;font-weight:700}.kutucuk.yeni{box-s
 #ana.ev>.kapak{flex:1 0 auto;max-height:640px;display:flex;flex-direction:column}#ana.ilk>.kapak{flex:0 0 auto}
 .ev .sahneDg{flex:1 1 130px;min-height:130px;max-height:420px;position:relative;overflow:hidden}.ilk .sahneDg{flex-basis:min(38vh,330px)}
 .ev .konKapak{position:absolute;inset:0;height:auto}.ev .konKapak img{position:absolute;bottom:0;left:50%;transform:translateX(-50%);height:92%;max-height:none;max-width:none}
-.kapakUc{position:absolute;inset:0;display:grid;grid-template:1fr 1fr/2fr 1fr;gap:4px}.kapakUc img{width:100%;height:100%;min-height:0;object-fit:cover;object-position:50% 35%}.kapakUc img:first-child{grid-row:1/3}
+/* Yüzdeler Safari'de ızgara gözüne değil bütün kutuya göre hesaplanıyordu; bu yüzden ızgara yok. */.kapakUc{position:absolute;inset:0}.kapakUc img{position:absolute;right:0;top:0;width:calc(33.4% - 2px);height:calc(50% - 2px);object-fit:cover;object-position:50% 35%}.kapakUc img:first-child{left:0;right:auto;width:calc(66.6% - 2px);height:100%}.kapakUc img:nth-child(3){top:auto;bottom:0}.kapakUc img:nth-child(2):last-child{height:100%}
 .ev .kapakYazi{flex:none;padding:12px 14px 16px}.ev .kapakYazi .ana{margin-top:6px}.ev .kapakYazi .ikincil{margin-top:5px}@media (max-height:700px){.iri .ev .adimlar{display:none}}
 .ev .etiket{font-size:min(.85rem,5vw)}.tamamEt{display:inline-flex;align-items:center;gap:7px;background:var(--nane);color:#0b4f42}
 .evKutular{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%}
@@ -449,3 +449,18 @@ body.tablolu::before{content:"";position:fixed;inset:0 0 auto 0;height:min(40vh,
 .kontrast .tablolu #ana>h1{background:none;border-color:transparent}
 html .evKutu.evKutu:disabled{background:#ece5d6}
 .calKutu[data-is=soyletCalis] .evIk>img{object-position:50% 65%}
+/* ---- 4.3: canlı ses dalgası, duyulan kelimeler ---- */
+.mikSira{display:flex;align-items:center;justify-content:center;gap:10px;width:100%}
+.mikDalga{display:flex;align-items:center;gap:6px;height:64px}.mikDalga i{width:7px;height:100%;border-radius:99px;background:linear-gradient(#e3b04b,#c4562f);transform:scaleY(.12);transition:transform .09s linear}
+.mikDinler b.duydu{color:var(--yesil)}
+.soyleAd .ingilizce>span{white-space:nowrap}.soyleAd .duyuldu{color:var(--yesil);border-bottom:4px solid var(--altin)}.soyleAd .duyuldu .ik{width:.62em;height:.62em;margin-left:.12em;stroke-width:3.4;color:var(--yesil)}
+.soyleAd .ingilizce>span:not(.duyuldu){color:#8a3a14}
+@media (max-width:350px){.mikDalga{gap:4px;height:48px}.mikDalga i{width:5px}}
+/* ---- 4.3: kişiler altın çerçeveli portre, sade sayfalara tablo ---- */
+.sahneR>img:not(.manz),.konKisi .sahneR>img:not(.manz),.konKapak.sayfaK .sahneR>img:not(.manz),.ev .konKapak .sahneR>img:not(.manz){height:84%;bottom:8%}
+.afis>img[src*="manzara-"]{object-position:50% 22%}
+.tablolu #ana .bolumBas{background:#fffdf8;border:1.5px solid var(--kenarA);border-radius:28px;padding:10px 26px}
+.tablolu .balonlar .soz{border-width:1.5px}
+.afis:has(>img[src*="manzara-"])::after{background:linear-gradient(90deg,#062c2bd9,#062c2b8c 45%,#062c2b00 82%)}.kontrast .afis:has(>img[src*="manzara-"])::after{background:#062c2bcc}
+.harfler .afis{min-height:62px;padding:8px 18px}.harfler .harfUst{min-height:84px}
+.tablolu .konYol{background:#fffdf8;box-shadow:0 0 0 2px #fffdf8,0 0 0 3.5px var(--kenarA)}

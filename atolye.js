@@ -105,7 +105,7 @@ const sonraAcilir=x=>`“${D().bolumler.find(b=>b.id===D().G(x.sonra).bolum).ad}
 const kutuDizi=(is,l,hazir,bitti)=>{const {a,k,kalan}=acikSira(l,hazir);return `<div class="kutular">${a.map(x=>resimKutu(is,x,true,'',bitti(x))).join('')}${k.map(x=>resimKutu(is,x,false,sonraAcilir(x))).join('')}</div>${kalan?`<p class="satir">Yolda ilerledikçe ${kalan} tane daha açılacak.</p>`:''}`;};
 function koseListe(tur){
   const l=D().koseler.filter(q=>q.tur===tur);koseListe.tur=tur;
-  ekran('koseListe',{ust:geriUst,icerik:`<h1>${tur==='ses'?'Ses köşesi':'Küçük sırlar'}</h1><p class="satir">${tur==='ses'?'Türkçede olmayan sesleri burada çalışırız.':'İngilizce cümle nasıl kurulur, azar azar.'}</p>${kutuDizi('koseBasla',l,q=>D().koseHazir(q),q=>!!D().v.kose[q.id])}`});
+  ekran('koseListe',{ust:geriUst,icerik:`${tur==='ses'?afis('Ses köşesi','sayilar'):afis('Küçük sırlar','mutfak')}<p class="satir">${tur==='ses'?'Türkçede olmayan sesleri burada çalışırız.':'İngilizce cümle nasıl kurulur, azar azar.'}</p>${kutuDizi('koseBasla',l,q=>D().koseHazir(q),q=>!!D().v.kose[q.id])}`});
 }
 const satir=(is,ek,gorsel,ad,not='',tamam=false,kilit=false)=>`<button type="button" class="satirDg${kilit?' kilit':''}" ${is?`data-is="${is}"`:''} ${ek} ${kilit?'disabled':''}><span class="satirRes">${gorsel}${tamam?`<i class="rozet">${svg('tamam')}</i>`:''}</span><span class="satirYazi"><b>${ad}</b>${not?`<small>${not}</small>`:''}</span>${svg(kilit?'kilit':'ok')}</button>`;
 
@@ -141,7 +141,7 @@ function cumle(){
 
 // ---------- Harfler ----------
 function harfler(){
-  ekran('harfler',{ust:geriUst,icerik:`<h1>Harfler</h1><div class="harfUst" id="harfUst"><p class="satir">Harfe dokun. İngilizce adını dinle.</p></div><div class="harfler">${IC.harfler.map(h=>`<button type="button" data-is="harf" data-h="${h.h}" aria-label="${h.h}, okunuşu ${h.o}">${h.h}</button>`).join('')}</div>`,
+  ekran('harfler',{ust:geriUst,icerik:`${afis('Harfler','gezide')}<div class="harfUst" id="harfUst"><p class="satir">Harfe dokun. İngilizce adını dinle.</p></div><div class="harfler">${IC.harfler.map(h=>`<button type="button" data-is="harf" data-h="${h.h}" aria-label="${h.h}, okunuşu ${h.o}">${h.h}</button>`).join('')}</div>`,
     alt:ana('harfAd','Adımı harf harf söyle','konus')});
   soyle(az('tr.harf',2));
 }
@@ -198,7 +198,7 @@ function hikayeSon(){
 const KONU=[['acil','Acil durum',['acil','cokacil','acil3','acil2']],['doktor','Doktorda',['agri','hastalik','ilaclarim','ihtiyac']],['anlama','Anlamadım',['anlama','turkce','sorular']],['kibar','Kibar sözler',['selam','kibar','gunaydin','guzel']],['lokanta','Lokanta',['masa_iste','yemem','rica','yemek_son']],['yol','Yol sormak',['nerede','yon','konum2']],['taksi','Taksi, otobüs',['takside','otobuste']],['alis','Alışveriş',['alisveris','bakiyorum','odeme']],['ucak','Havaalanı',['pasaport','kayip']],['otel','Otelde',['resepsiyon','ariza']],['tel','Telefon',['telefonda','goruntulu','internet']],['tanis','Tanışmak',['tanisma','kendim','otur','yas','nereli','evlat','es']]];
 function lazim(){
   const s=D().v.sevdigim.length;
-  ekran('lazim',{ust:sadeUst(),icerik:`<h1>Lazım olunca</h1><div class="ikiKart">${dg('sevdigim',s?`Yıldızlı sözlerim <small>${s} söz</small>`:'Yıldızlı sözlerim','','genisKart r-altin').replace('<span>',simge('yildiz')+'<span>')}${dg('kart','Sağlık kartım','','genisKart r-gul').replace('<span>',simge('saglik')+'<span>')}</div><div class="kutular">${KONU.map(([id,ad,g])=>kutucuk('lazimKonu',`data-g="${id}"`,resim(D().G(g[0]).kelimeler[0].id),ad)).join('')}</div>`});
+  ekran('lazim',{ust:sadeUst(),icerik:`${afis('Lazım olunca','sayilar2')}<div class="ikiKart">${dg('sevdigim',s?`Yıldızlı sözlerim <small>${s} söz</small>`:'Yıldızlı sözlerim','','genisKart r-altin').replace('<span>',simge('yildiz')+'<span>')}${dg('kart','Sağlık kartım','','genisKart r-gul').replace('<span>',simge('saglik')+'<span>')}</div><div class="kutular">${KONU.map(([id,ad,g])=>kutucuk('lazimKonu',`data-g="${id}"`,resim(D().G(g[0]).kelimeler[0].id),ad)).join('')}</div>`});
   soyle(az('tr.lazim',2));
 }
 const sozSatir=k=>satir('lazimSec',`data-k="${k}"`,resim(k),K(k).tr,`<span lang="en-US">${K(k).en}</span>`);
@@ -208,7 +208,7 @@ function lazimKonu(id){
 }
 function sevdigim(){
   const l=D().v.sevdigim.filter(K);lazimKonu.son='sevdigim';
-  ekran('sevdigim',{ust:geriUst,icerik:`<h1>Yıldızlı sözlerim</h1>${l.length?`<div class="satirlar">${l.map(sozSatir).join('')}</div>`:`<p class="satir">Bir sözü açıp yıldıza dokun. O söz hep burada durur.</p><div class="ornekYildiz">${svg('yildiz')}</div>`}`,alt:l.length?'':ana('sozluk','Söz ara','ara')});
+  ekran('sevdigim',{ust:geriUst,icerik:`${afis('Yıldızlı sözlerim','renkler')}${l.length?`<div class="satirlar">${l.map(sozSatir).join('')}</div>`:`<p class="satir">Bir sözü açıp yıldıza dokun. O söz hep burada durur.</p><div class="ornekYildiz">${svg('yildiz')}</div>`}`,alt:l.length?'':ana('sozluk','Söz ara','ara')});
   soyle(az('tr.sevdigim',2));
 }
 // Bir sözün büyük sayfası: göster, dinlet, yavaş söyle, parçalarına bak.
@@ -223,7 +223,7 @@ function yildizla(b){const a=D().sevdigim(S().k);b.classList.toggle('dolu',a);b.
 const kucult=s=>s.toLocaleLowerCase('tr').replace(/[^\p{L}\p{N} ]/gu,'');
 const duzle=s=>kucult(s).replace(/[çğıöşüâî]/g,c=>({ç:'c',ğ:'g',ı:'i',ö:'o',ş:'s',ü:'u',â:'a',î:'i'}[c]));
 function sozluk(){
-  ekran('sozluk',{ust:geriUst,icerik:`<h1>Sözlük</h1><label class="buyukAlan"><span>Türkçe yaz</span><input id="ara" type="search" enterkeyhint="search" autocomplete="off" spellcheck="false" value="${kacis(sozluk.son||'')}" placeholder="Örneğin, su"></label><div class="satirlar" id="araSonuc"></div>`});
+  ekran('sozluk',{ust:geriUst,icerik:`${afis('Sözlük','anlasma')}<label class="buyukAlan"><span>Türkçe yaz</span><input id="ara" type="search" enterkeyhint="search" autocomplete="off" spellcheck="false" value="${kacis(sozluk.son||'')}" placeholder="Örneğin, su"></label><div class="satirlar" id="araSonuc"></div>`});
   $('#ara').addEventListener('input',e=>{sozluk.son=e.target.value;araCiz();});araCiz();soyle(az('tr.sozluk',2));
 }
 function araCiz(){
@@ -329,7 +329,7 @@ const bolumSira=()=>D().bolumler.map((b,i)=>({...b,no:i+1,l:defterSoz(b.id)})).f
 const basilir=()=>!window.IlkSes||!!window.IlkSes.yazdir;
 function defter(){
   const l=bolumSira();
-  ekran('defter',{ust:geriUst,icerik:`<h1>Defterim</h1><p class="satir">Öğrendiğin sözler bölüm bölüm burada.</p><div class="kutular">${l.map(b=>`<button type="button" class="kutucuk genisR" data-is="defterAc" data-b="${b.id}"><span class="kutuResim">${resim(b.l[0].id)}</span><b>${b.ad}</b><small>${b.l.length} söz</small></button>`).join('')}</div>`,alt:basilir()?dg('defterBas','Hepsini kâğıda bas','yazici','ikincil'):''});
+  ekran('defter',{ust:geriUst,icerik:`${afis('Defterim','zaman')}<p class="satir">Öğrendiğin sözler bölüm bölüm burada.</p><div class="kutular">${l.map(b=>`<button type="button" class="kutucuk genisR" data-is="defterAc" data-b="${b.id}"><span class="kutuResim">${resim(b.l[0].id)}</span><b>${b.ad}</b><small>${b.l.length} söz</small></button>`).join('')}</div>`,alt:basilir()?dg('defterBas','Hepsini kâğıda bas','yazici','ikincil'):''});
   soyle(az('tr.defter',2));
 }
 function defterAc(b){
@@ -364,7 +364,7 @@ async function kopyala(m){
   const t=document.createElement('textarea');let ok=false;t.value=m;t.style.cssText='position:fixed;opacity:0';document.body.append(t);t.select();try{ok=document.execCommand('copy');}catch{}t.remove();return ok;
 }
 // ---------- Deneme özeti: uzaktaki denemeciden bilgi almak için. Ad, sağlık kartı ve kişisel bilgi içermez; kendisi göndermezse cihazda kalır. ----------
-const SURUM='4.2.0';
+const SURUM='4.3.0';
 let oz='';
 function ozetYaz(){
   const d=D(),v=d.v,W=Object.entries(v.kelime).filter(([k])=>K(k)),top=a=>W.reduce((n,[,w])=>n+(w[a]||0),0),biten=d.gruplar.filter(g=>v.gruplar[g.id]&&v.gruplar[g.id].bitti),a=d.acik();

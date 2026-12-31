@@ -41,13 +41,16 @@ window.Mikrofon=(function(){
     });
   }
   async function degerlendir(ses,hedef,kelimeler){
-    await hazirla();const d=Kulak.dagarcik(hedef,kelimeler),siki=await tani(ses,d.siki);
-    if(Kulak.karar(hedef.en,siki,'',d.siki)==='dogru')return {karar:'dogru',siki,genis:''};
-    const genis=await tani(ses,d.genis);
-    return {karar:Kulak.karar(hedef.en,siki,genis,d.siki),siki,genis};
+    await hazirla();const d=Kulak.dagarcik(hedef,kelimeler),bak=async x=>{
+      const siki=await tani(x,d.siki);if(Kulak.karar(hedef.en,siki,'',d.siki,d.es)==='dogru')return {karar:'dogru',siki,genis:''};
+      const genis=await tani(x,d.genis);return {karar:Kulak.karar(hedef.en,siki,genis,d.siki,d.es),siki,genis,kelime:Kulak.duyulanlar(hedef.en,siki,genis)};};
+    const ilk=await bak(ses);if(ilk.karar==='dogru'||ilk.karar==='sessiz'||Kulak.sade(hedef.en).includes(' '))return ilk;
+    const l=[ilk.karar];
+    for(const k of Kulak.HIZLAR){l.push((await bak(Kulak.hizla(ses,k))).karar);if(Kulak.birlik(l)==='dogru'||ilk.karar!=='yakin'&&l[1]!=='dogru')break;}
+    return {...ilk,karar:Kulak.birlik(l)};
   }
   // Dinler; söz bitince, "Bitti"ye dokununca veya süre dolunca durur. Sonuç: {ses:16 kHz, konustu}. seviye(0..1) dalga için.
-  async function dinle({seviye=()=>{},basladi=()=>{},enUzun=9}={}){
+  async function dinle({seviye=()=>{},basladi=()=>{},soz=false}={}){const enUzun=soz?12:9;
     dur(true);const o=oturum={};let akis,ctx,dugum,kaynak;
     const sesTuru=t=>{try{if(navigator.audioSession)navigator.audioSession.type=t;}catch{}};
     const temizle=()=>{try{dugum&&(dugum.onaudioprocess=null,dugum.disconnect());kaynak&&kaynak.disconnect();}catch{}akis&&akis.getTracks().forEach(t=>t.stop());ctx&&ctx.close().catch(()=>{});sesTuru('playback');if(oturum===o)oturum=null;};
@@ -58,11 +61,11 @@ window.Mikrofon=(function(){
       ctx=new (window.AudioContext||window.webkitAudioContext)();if(ctx.state!=='running')await Promise.race([ctx.resume(),new Promise(r=>setTimeout(r,1500))]);
       if(o.iptal)throw Error('iptal');if(ctx.state!=='running')throw Error('ses');
       kaynak=ctx.createMediaStreamSource(akis);dugum=ctx.createScriptProcessor(2048,1,1);const sus=ctx.createGain();sus.gain.value=0;
-      const uc=Kulak.ucBul(ctx.sampleRate,enUzun),parca=[];
+      const uc=Kulak.ucBul(ctx.sampleRate,{soz,enUzun}),parca=[];
       const sonuc=await new Promise((bit,red)=>{
-        o.bitir=()=>bit(uc.konustu);o.red=red;const bekci=setTimeout(()=>bit(uc.konustu),(enUzun+4)*1000);o.bekci=bekci;
+        o.bitir=()=>bit(uc.konustu||uc.birsey);o.red=red;const bekci=setTimeout(()=>bit(uc.konustu),(enUzun+4)*1000);o.bekci=bekci;
         akis.getAudioTracks()[0].onended=()=>red(Error('ses'));
-        dugum.onaudioprocess=e=>{const x=new Float32Array(e.inputBuffer.getChannelData(0));parca.push(x);const r=uc.ekle(x);seviye(r.seviye);if(r.bitti)bit(uc.konustu);};
+        dugum.onaudioprocess=e=>{const x=new Float32Array(e.inputBuffer.getChannelData(0));parca.push(x);const r=uc.ekle(x);seviye(r.seviye,uc.konustu);if(r.bitti)bit(uc.konustu);};
         kaynak.connect(dugum);dugum.connect(sus);sus.connect(ctx.destination);basladi();
       });
       clearTimeout(o.bekci);const oran=ctx.sampleRate;temizle();
