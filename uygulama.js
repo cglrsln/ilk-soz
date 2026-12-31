@@ -48,7 +48,7 @@ const uyanik=a=>{try{window.IlkSes&&window.IlkSes.uyanik&&window.IlkSes.uyanik(a
 
 // ---------- Ekran çatısı ----------
 let sayfa='',S={},sayac=[],sonListe=null;
-const MANZARALI=new Set(['karsila','tanit','goster','geriBak','soru','soyle','soylet','soyletSon','mola2','zormola','kapanis','quizSon','tekrarSon','yazi','kose','koseSon','hikaye','hikayeSon','konusmaSon','cumleKur','ayni',
+const MANZARALI=new Set(['karsila','tanit','goster','geriBak','soru','soyle','soylet','soyletSon','mikDene','mola2','zormola','kapanis','quizSon','tekrarSon','yazi','kose','koseSon','hikaye','hikayeSon','konusmaSon','cumleKur','ayni',
   'quizSayfasi','bolumAc','dersSayfasi','konSayfasi','konusma','bolumSon','ara','radyo','dinlet','dinletSon','lazimBir','sayi','sayiSon','cumleSon','yaziSon','deneme']);
 function zamanla(ms,f){const n=S;sayac.push(setTimeout(()=>{if(S===n)f();},ms));}
 function sayaciSil(){sayac.forEach(clearTimeout);sayac=[];}
@@ -540,7 +540,7 @@ function gunSahne(t,l,ust){               // Yeni yer: manzara, kişi ve tek cü
 }
 function bolumSon(b,kutla){bolum.son=b; // Bölüm bitince: öğrenilen her şey tek ekranda, dokununca konuşur.
   const B=D.bolumler.find(x=>x.id===b),i=bolumNo(b),l=bolumGrup(b).flatMap(g=>g.kelimeler.map(w=>w.id)).filter(D.biliyor);
-  ekran('bolumSon',{tablo:b,ust:kutla?'<span class="orta"></span>':dg('geri','Geri','geri','ust-dg')+'<span class="orta"></span>',icerik:`<div class="bolumBas"><span class="etiket">${i}. bölüm${kutla?' tamam':''}</span><h1>${B.ad}</h1></div><div class="ikili n3">${l.map(k=>`<button type="button" class="albumKart" data-is="albumDinle" data-k="${k}">${resim(k)}<span lang="en-US">${K(k).en}</span></button>`).join('')}</div>`,
+  ekran('bolumSon',{tablo:b,ust:kutla?'<span class="orta"></span>':dg('geri','Geri','geri','ust-dg')+'<span class="orta"></span>',icerik:`<div class="bolumBas"><span class="etiket">${i}. bölüm${kutla?' tamam':''}</span><h1>${B.ad}</h1></div><div class="ikili n3">${l.map(k=>`<button type="button" class="albumKart" data-is="albumDinle" data-k="${k}">${resim(k)}<span lang="en-US">${K(k).en}</span></button>`).join('')}</div>${l.length&&IC.galeri.some(t=>t.b===b)?dg('tablo','Bölümün tablosuna bak','resim','ikincil',`data-b="${b}"`):''}`,
     alt:(kutla?(A.yeniBelge(b)?dg('belge','Belgeni al','kupa','ikincil belgeAl',`data-g="${A.yeniBelge(b)}"`):'')+ana(YOLDAN.includes(gelis[0])?'yolaDon':'ev','Tamam','tamam'):'')+(sessiz()?'':dg('bolumDinle','Hepsini dinle','radyo',kutla?'ikincil':'ana',`data-b="${b}"`))});
   if(kutla)soyle(['tr.bolum_bitti']);
 }
@@ -567,7 +567,7 @@ function soyleme(x){
 }
 // Söylerken Okunuşu hep görünür: yer azalınca önce fotoğraf küçülür, sonra kalkar, en son yazılar yan yana gelir.
 function mikSigdir(){
-  if(sayfa!=='soyle'&&sayfa!=='soylet')return;
+  if(!['soyle','soylet','mikDene'].includes(sayfa))return;
   const a=$('#ana'),f=$('#ana .foto'),fazla=()=>a.scrollHeight-a.clientHeight;if(!f)return;
   a.classList.remove('mikKisa','mikKisa2');f.style.width='';let n=fazla();if(n<=0)return;
   if(f.offsetHeight-n>=84){f.style.width=f.offsetWidth-n-2+'px';if(fazla()<=0)return;}
@@ -597,6 +597,18 @@ function mikSor(){
   altYaz(`<div class="mikIzin"><span class="mikTop">${svg('mikrofon')}</span><b>Seni dinleyeyim mi?</b><p>Telefon mikrofon izni soracak. ${/Android/.test(navigator.userAgent)?'En üstteki düğmeye dokun.':'“İzin Ver” yazısına dokun.'}</p><p class="guven">${svg('kilit')}<span>Sesin bu telefonda kalır. Kaydedilmez, kimseye gönderilmez.</span></p>${window.CANLI?'<p>İlk seferde 30 MB iner. Wi-Fi varsa daha iyi olur.</p>':''}</div>`+ana('mikKabul','Tamam, dinle','mikrofon')+dg('mikRed','Mikrofonsuz devam et','ses','ikincil'));
   soyle(['tr.mik_davet'],{zorla:true});
 }
+// Ayarlar → Mikrofon: telefon beni duyuyor mu? Söz değerlendirilmez, kayıt değişmez, motor yüklenmez.
+function mikDene(){
+  ekran('mikDene',{tablo:'evde',ust:sadeUst(),icerik:`<h1>Mikrofonu dene</h1><div class="foto">${resim('hello')}</div><p class="soyleAd"><b lang="tr">Düğmeye dokun, sonra “merhaba” de.</b></p><div id="mikYer" role="status"></div>`,alt:mikDugme('Mikrofonu dene')+dg('mikDeneBitir','Ayarlara dön','geri','ikincil')});
+  S.k='hello';mikSigdir();soyle(['tr.mikd_basla'],{zorla:true,sonra:()=>parlat('.mik')});
+}
+const MIKD={iyi:['iyi','tamam','Seni çok iyi duyuyorum.',''],az:['yakin','ses','Sesin az geliyor.','Telefonu biraz yaklaştır.'],gurultu:['yakin','kulak','Seni duyuyorum.','Ama burası gürültülü. Sessiz bir yer daha iyi olur.'],sessiz:['','mikrofon','Sesini duyamadım.','Telefonu biraz yaklaştır.']};
+function mikDeneSonuc(r){
+  const a=!r.konustu?'sessiz':r.ortam.gurultulu?'gurultu':r.ortam.az?'az':'iyi',[c,ik,b,not]=MIKD[a];S.sonuc=a;$('.soyleAd')?.remove();$('#ana').classList.add('mikDar');
+  $('#mikYer').innerHTML=`<div class="mikSonuc ${c}">${svg(ik)}<b>${b}</b>${not?`<span>${not}</span>`:''}</div>`;
+  altYaz(a==='iyi'?ana('mikDeneBitir','Tamam','tamam')+dg('mikBasla','Bir daha dene','mikrofon','ikincil'):mikDugme('Bir daha dene')+dg('mikDeneBitir','Ayarlara dön','geri','ikincil'));
+  if(a==='iyi')Ses.tin();soyle([...(a==='iyi'?[450]:[]),a==='sessiz'?'tr.mik_sessiz':'tr.mikd_'+a],{zorla:true});mikSigdir();
+}
 async function mikBasla(){
   if(S.dinliyor)return;
   if(D.v.ayar.mik===undefined){mikSor();return;}
@@ -604,11 +616,12 @@ async function mikBasla(){
   const birak=()=>{if(S===n){$('#ana').inert=false;$('#ana').classList.remove('mikDar');}n.dinliyor=false;delete document.body.dataset.dinler;};
   yer.innerHTML='';
   const durum=(yazi,dugme='')=>{if(S!==n)return;$('#alt').innerHTML=`<div class="mikDinler"><div class="mikSira">${dugme?DALGA:''}<span class="mikTop"><i></i>${svg('mikrofon')}</span>${dugme?DALGA:''}</div><b role="status">${yazi}</b></div>${dugme}`;mikSigdir();};
+  const dene=sayfa==='mikDene';
   try{
     durum('Hazırlanıyor…');
-    const yuk=Mikrofon.hazirla(y=>{if(S===n&&!S.duyuyor){const b=$('.mikDinler b');if(b)b.textContent=`Hazırlanıyor… yüzde ${y}`;}});
+    const yuk=dene?0:Mikrofon.hazirla(y=>{if(S===n&&!S.duyuyor){const b=$('.mikDinler b');if(b)b.textContent=`Hazırlanıyor… yüzde ${y}`;}});
     await yuk;if(S!==n)return birak();durum('Mikrofon açılıyor…');
-    const soz=K(k).en.includes(' '),iz=Array(6).fill(0);
+    const soz=!dene&&K(k).en.includes(' '),iz=Array(6).fill(0);
     const r=await Mikrofon.dinle({soz,
       basladi(){n.duyuyor=true;durum('Seni dinliyorum. Şimdi söyle.',dg('mikBitti','Söyledim','tamam','ikincil'));},
       seviye(x,duydu){                       // Dalga büyüdükçe ve yazı değişince öğrenci duyulduğunu görür.
@@ -616,16 +629,17 @@ async function mikBasla(){
         $$('.mikDalga').forEach((d,y)=>[...d.children].forEach((c,j)=>c.style.transform=`scaleY(${Math.max(.12,Math.min(1,iz[y?j:5-j]*1.15)).toFixed(2)})`));
         if(duydu&&!n.duydu){n.duydu=true;const b=$('.mikDinler b');b.textContent='Seni duyuyorum.';b.classList.add('duydu');}}});
     n.duyuyor=n.duydu=false;if(S!==n)return birak();
-    if(!r.konustu){birak();mikSonuc('sessiz');return;}
+    if(dene){birak();mikDeneSonuc(r);return;}
+    n.gurultulu=!!r.ortam?.gurultulu;if(!r.konustu){birak();mikSonuc('sessiz');return;}
     durum('Bakıyorum…');const c=await Mikrofon.degerlendir(r.ses,K(k),D.gruplar.flatMap(g=>g.kelimeler));
     birak();if(S===n){S.duyulan=c;mikSonuc(c.karar);}
   }catch(h){
     n.duyuyor=n.duydu=false;birak();if(S!==n)return;
     if(/iptal/.test(h.message)){$('#alt').innerHTML=alt;mikSigdir();return;}
     const izin=/NotAllowed|Permission|Security/.test(h.name),yok=/NotFound|NotReadable|Overconstrained/.test(h.name);
-    yer.innerHTML=`<div class="mikSonuc">${svg('mikrofon')}<b>${izin?'Mikrofon izni kapalı.':yok?'Mikrofon açılamadı.':'Dinleme şu an açılamadı.'}</b><span>${izin?'Telefonun ayarlarından açabilirsin. Şimdi mikrofonsuz devam edelim.':'Mikrofonsuz devam edelim. Sonra yine deneriz.'}</span></div>`;
+    yer.innerHTML=`<div class="mikSonuc">${svg('mikrofon')}<b>${izin?'Mikrofon izni kapalı.':yok?'Mikrofon açılamadı.':'Dinleme şu an açılamadı.'}</b><span>${izin?`Telefonun ayarlarından açabilirsin. ${dene?'':'Şimdi mikrofonsuz devam edelim.'}`:dene?'Biraz sonra yine dene.':'Mikrofonsuz devam edelim. Sonra yine deneriz.'}</span></div>`;
     $('#ana').classList.add('mikDar');if(izin){delete D.v.ayar.mik;D.kaydet();}
-    altYaz(sayfa==='soyle'?ana('soyledim','Devam et'):ana('mikGec','Devam et'));mikSigdir();
+    altYaz(dene?ana('mikDeneBitir','Ayarlara dön','geri'):sayfa==='soyle'?ana('soyledim','Devam et'):ana('mikGec','Devam et'));mikSigdir();
   }
 }
 const DALGA='<span class="mikDalga" aria-hidden="true">'+'<i></i>'.repeat(6)+'</span>';
@@ -638,8 +652,8 @@ function kelimeIsaretle(k,duyulan){
 function mikSonuc(r){
   const k=S.k,ders=sayfa==='soyle',[c,ik,b,not]=MIK[r];if(r!=='sessiz')S.deneme++;
   const yeter=r!=='dogru'&&S.deneme>=3;sozAc();                   // Üç denemeden sonra ısrar edilmez.
-  const isaret=kelimeIsaretle(k,r==='yakin'||r==='olmadi'?S.duyulan?.kelime:null);
-  $('#mikYer').innerHTML=`<div class="mikSonuc ${c}">${svg(ik)}<b>${isaret?'Bir kısmını duydum.':b}</b>${not?`<span>${yeter?'Güzel çalıştın. Sonra yine deneriz.':isaret?'İşaretli kelimeleri duydum. Hepsini bir daha dinle.':not}</span>`:''}</div>`;
+  const isaret=kelimeIsaretle(k,r==='yakin'||r==='olmadi'?S.duyulan?.kelime:null),gurultu=!isaret&&!yeter&&S.gurultulu&&(r==='olmadi'||r==='yakin');
+  $('#mikYer').innerHTML=`<div class="mikSonuc ${c}">${svg(ik)}<b>${isaret?'Bir kısmını duydum.':b}</b>${not?`<span>${yeter?'Güzel çalıştın. Sonra yine deneriz.':isaret?'İşaretli kelimeleri duydum. Hepsini bir daha dinle.':gurultu?'Burası biraz gürültülü. Telefonu ağzına yaklaştır.':not}</span>`:''}</div>`;
   D.agizdan(k,r==='dogru');S.sonuc=r;if(r!=='dogru')$('#ana').classList.add('mikDar');
   if(r==='dogru'){
     if(ders)D.soyledi(true);Ses.tin();altYaz(ana(ders?'ilerle':'mikGec','Devam et'));
@@ -647,7 +661,7 @@ function mikSonuc(r){
   }else{
     const ileri=ders?'mikBirak':'mikGec';
     altYaz(yeter?ana(ileri,'Devam et')+dg('mikBasla','Bir daha söyle','mikrofon','ikincil'):mikDugme('Bir daha söyle')+dg(ileri,'Devam et','ileri','ikincil'));
-    soyle(r==='sessiz'?['tr.mik_sessiz']:yeter?['tr.mik_yeter',400,enId(k)]:[isaret?'tr.mik_isaret':'tr.mik_'+r,350,enId(k),700,enId(k,true)],{zorla:true,sonra:()=>yeter?devamBekle():parlat('.mik')});
+    soyle(r==='sessiz'?['tr.mik_sessiz']:yeter?['tr.mik_yeter',400,enId(k)]:[isaret?'tr.mik_isaret':gurultu?'tr.mik_gurultu':'tr.mik_'+r,350,enId(k),700,enId(k,true)],{zorla:true,sonra:()=>yeter?devamBekle():parlat('.mik')});
   }
   mikSigdir();$('#mikYer').scrollIntoView({block:'nearest'});
 }
@@ -782,7 +796,7 @@ function anahtar(ad,yazi,acik,not=''){return `<button type="button" class="anaht
 function ayar(){
   const a=D.v.ayar;
   ekran('ayar',{ust:sadeUst(),icerik:`${afis('Ayarlar','evde')}
-    <section class="kutu"><h2>Sesleri dene</h2><div class="uclu">${dg('denemeTr','Türkçe','ses','yan')}${dg('denemeEn','İngilizce','ses','yan')}</div><p id="ayarSonuc" role="status"></p></section>
+    <section class="kutu"><h2>Sesleri dene</h2><div class="uclu">${dg('denemeTr','Türkçe','ses','yan')}${dg('denemeEn','İngilizce','ses','yan')}${Mikrofon.destek()?dg('mikDene','Mikrofon','mikrofon','yan'):''}</div><p id="ayarSonuc" role="status"></p></section>
     <section class="kutu"><h2>Yazı boyutu</h2><div class="uclu" role="group">${[[1,'Normal'],[1.2,'Büyük'],[1.4,'Çok büyük']].map(([n,y])=>dg('yazi',y,'','yan'+(a.yazi===n?' secili':''),`data-n="${n}" aria-pressed="${a.yazi===n}"`)).join('')}</div></section>
     <section class="kutu">${anahtar('sessiz','Resimlerle çalış',D.v.sessiz,'Ses çalmaz. Dinleme çalışması ayrıca saklanır.')}${anahtar('oto','Öğretmen kendiliğinden konuşsun',a.oto,'Ekran okuyucu kullanıyorsan kapatabilirsin.')}${Mikrofon.destek()?anahtar('mik','Söyleyişimi dinle',a.mik!==false,'Mikrofonla. Sesin bu telefonda kalır, kaydedilmez.'):''}${anahtar('cok','Her seferinde anlat',a.cok,'Öğretmen ne yapacağını her soruda yeniden söyler.')}${anahtar('sakin','Hareketleri azalt',a.sakin)}${anahtar('kontrast','Daha belirgin renkler',a.kontrast)}</section>
     ${eklenebilir()?dg('telefonaEkle','Telefonuma ekle','resim','ikincil'):''}
@@ -858,7 +872,7 @@ const isler={
   bolum(b){bolum(b.dataset.b);},konusmalar,radyo(){isler.dinletBasla();},bolumDinle(b){radyo(b.dataset.b,+b.dataset.i||0);},radyoDur(){Ses.sus();if(radyo.b)bolumSon(radyo.b);else ev();},telefonaEkle,ekleSimdi,lazimSoyle(){soyle([enId(S.k)],{zorla:true});},
   konusma(b){konusmaBasla(b.dataset.g);},konIleri,konDinle(){soyle(S.liste,{zorla:true});},konYardim(){konYardim();},konSec(b){konSec(b.dataset.k,b);},konSoz(b){soyle([b.dataset.ses],{zorla:true});},konBastan,konRol(){konusmaBasla(kon.c.id,true);},rolAc,
   yaziCalis,yaziSec(b){yaziSec(b.dataset.k,b);},yaziDinle(){soyle([enId(S.k)],{zorla:true});},yaziIleri(){yz.i++;yazi();},
-  soyledim(){D.soyleAc();soyleSonuc(true);},mikBasla(){mikBasla();},mikKabul(){D.v.ayar.mik=true;D.kaydet();mikBasla();},mikRed(){D.v.ayar.mik=false;D.kaydet();if(sayfa==='soyle')isler.soyledim();else geri();},mikBitti(){Mikrofon.bitir();},mikBirak(){D.soyledi(false);ilerle();},mikGec(){A.soyletIleri();},soyleIyi(){soyleBitir(true);},soyleOlsun(){soyleBitir(false);},
+  soyledim(){D.soyleAc();soyleSonuc(true);},mikBasla(){mikBasla();},mikKabul(){D.v.ayar.mik=true;D.kaydet();mikBasla();},mikRed(){D.v.ayar.mik=false;D.kaydet();if(sayfa==='soyle')isler.soyledim();else geri();},mikBitti(){Mikrofon.bitir();},mikDene,mikDeneBitir(){ayar();},mikBirak(){D.soyledi(false);ilerle();},mikGec(){A.soyletIleri();},soyleIyi(){soyleBitir(true);},soyleOlsun(){soyleBitir(false);},
   yeniDers(){D.kapat();const q=D.siradakiKose(),c=D.siradakiKonusma(),h=D.siradakiHikaye(),g=D.siradakiGrup();if(q)A.koseBasla(q.id);else if(c)konusmaBasla(c.id);else if(h)isler.hikayeAc({dataset:{g:h.id}});else if(g)dersBasla(g);else ev();},
   geri(){geri();},ileriBak(){if(S.i+1<gecmis.length)geriBak(S.i+1);else ders();},ilkDers(){D.basla(D.gruplar[0].id);ders();},yolaDon(){yoldaIlerle(gelis[1]);},
   dokundu,ilerle,duydum,sesTekrar(){denetimCal(true);},sesGelmiyor,sesYeniden(){ders();},resimle(){D.sessizMod(true);ders();},
@@ -907,7 +921,7 @@ function geri(){
     kapanis:isler.bitir,quizSon(){isler.quizTamam($('[data-is=quizTamam]'));},konusmaSon:isler.konTamam,
     konusma(){if(kon.i){kon.i--;if(kon.rol&&kon.i&&kon.c.turlar[kon.i].anla)kon.i--;konusma();}else cik();},yazi(){if(yz.i){yz.i--;yazi();}else isler.calisma();},
     dersSayfasi(){if(dersSayfasi.once)dersSayfasi(dersSayfasi.once);else bolum(bolum.son);},konSayfasi:sayfadanCik,quizSayfasi:sayfadanCik,bolumSon(){bolum(bolum.son);},
-    radyo:isler.radyoDur,konusmalar:isler.calisma,yaziSon:isler.calisma,...A.geri
+    mikDene:ayar,radyo:isler.radyoDur,konusmalar:isler.calisma,yaziSon:isler.calisma,...A.geri
   }[sayfa];if(yap){yap();return true;}
   ev();return true;
 }

@@ -70,7 +70,7 @@ window.Mikrofon=(function(){
       });
       clearTimeout(o.bekci);const oran=ctx.sampleRate;temizle();
       const ses=Kulak.onAltiya(Kulak.birlestir(parca),oran);parca.length=0;
-      return {ses:sonuc?Kulak.kirp(ses):ses,konustu:sonuc};
+      return {ses:sonuc?Kulak.kirp(Kulak.temizle(ses)):ses,konustu:sonuc,ortam:Kulak.ortam(ses)};
     }catch(h){clearTimeout(o.bekci);temizle();throw h;}
   }
   function bitir(){if(oturum&&oturum.bitir)oturum.bitir();}

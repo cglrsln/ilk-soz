@@ -78,12 +78,36 @@ function ucBul(oran,{soz=false,enUzun=soz?12:9}={}){
     return {seviye:Math.min(1,g/.12),bitti:(konustu&&sessizlik>bekle)||(!konustu&&gecen>8)||gecen>enUzun};
   }};
 }
+// ---------- Gürültü ----------
+function fft(re,im){
+  const n=re.length;for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t;}}
+  for(let u=2;u<=n;u<<=1){const a=-2*Math.PI/u,h=u>>1;for(let k=0;k<h;k++){const c=Math.cos(a*k),s=Math.sin(a*k);for(let i=k;i<n;i+=u){const j=i+h,x=re[j]*c-im[j]*s,y=re[j]*s+im[j]*c;re[j]=re[i]-x;im[j]=im[i]-y;re[i]+=x;im[i]+=y;}}}
+}
+// Televizyon, trafik, vantilatör gibi süren gürültüyü azaltır. Gürültünün ne olduğunu kaydın en sessiz beşte birinden öğrenir. x: 16 kHz
+function temizle(x){
+  const N=512,H=128,M=N/2+1,F=Math.floor((x.length-N)/H)+1,TABAN=.2;if(F<20)return x;
+  const w=Float32Array.from({length:N},(_,i)=>.5-.5*Math.cos(2*Math.PI*i/N)),R=[],J=[],P=[],top=[];
+  for(let f=0;f<F;f++){const r=new Float32Array(N),j=new Float32Array(N),p=new Float32Array(M);let t=0;for(let i=0;i<N;i++)r[i]=x[f*H+i]*w[i];fft(r,j);for(let k=0;k<M;k++)t+=p[k]=r[k]*r[k]+j[k]*j[k];R.push(r);J.push(j);P.push(p);top.push([t,f]);}
+  const az=top.sort((a,b)=>a[0]-b[0]).slice(0,Math.max(8,Math.floor(F*.2))),g=new Float32Array(M);for(const [,f] of az)for(let k=0;k<M;k++)g[k]+=P[f][k]/az.length;
+  const y=new Float32Array(x.length),t=new Float32Array(x.length);let once=new Float32Array(M);
+  for(let f=0;f<F;f++){const r=R[f],j=J[f],p=P[f],e=new Float32Array(M);
+    for(let k=0;k<M;k++){const q=g[k]*1.5+1e-12,s=.94*once[k]/q+.06*Math.max(0,p[k]/q-1),G=Math.max(TABAN,s/(1+s));e[k]=G*G*p[k];r[k]*=G;j[k]*=G;if(k&&k<N/2){r[N-k]=r[k];j[N-k]=-j[k];}}
+    once=e;for(let i=0;i<N;i++)j[i]=-j[i];fft(r,j);for(let i=0;i<N;i++){y[f*H+i]+=r[i]/N*w[i];t[f*H+i]+=w[i]*w[i];}}
+  for(let i=0;i<y.length;i++)y[i]=t[i]>.05?y[i]/t[i]:0;return y;
+}
+// Kaydın durumu. fark: sözün gürültüden kaç dB yüksek olduğu; duzey: sözün kendi gücü. Öğrenciye ne yapacağını söylemek için.
+function ortam(x,oran=16000){
+  let h=0,o=0,l=0,l2=0;const H=Math.exp(-2*Math.PI*120/oran),L=1-Math.exp(-2*Math.PI*3500/oran),n=Math.round(oran/50),g=[];
+  for(let i=0;i+n<=x.length;i+=n){let t=0;for(let j=i;j<i+n;j++){h=H*(h+x[j]-o);o=x[j];l+=L*(h-l);l2+=L*(l-l2);t+=l2*l2;}g.push(Math.sqrt(t/n));}
+  if(!g.length)return {fark:0,duzey:0,gurultulu:false,az:true};g.sort((a,b)=>a-b);const s=g[Math.floor(g.length*.95)],t=g[Math.floor(g.length*.2)],fark=20*Math.log10((s+1e-6)/(t+1e-6));
+  return {fark,duzey:s,gurultulu:fark<18&&t>.002,az:s<.012};
+}
 // Baştaki ve sondaki uzun sessizliği atar, kısık sesi yükseltir.
 function kirp(x){
   const n=320,g=[];for(let i=0;i+n<=x.length;i+=n)g.push(guc(x.subarray(i,i+n)));if(!g.length)return x;
   const en=Math.max(...g),es=Math.max(.004,en*.06);let a=g.findIndex(v=>v>es),b=g.length-1;while(b>a&&g[b]<=es)b--;if(a<0)return x;
   const y=x.slice(Math.max(0,(a-15)*n),Math.min(x.length,(b+20)*n));let tepe=0;for(const v of y)tepe=Math.max(tepe,Math.abs(v));const k=tepe>0?Math.min(8,.7/tepe):1;return k>1?y.map(v=>v*k):y;
 }
-const api={agizlar,duyulanlar,cevir,HIZLAR,birlik,hizla,birlestir,onAltiya,guc,ucBul,kirp,sade,dagarcik,olcu,karar};
+const api={temizle,ortam,agizlar,duyulanlar,cevir,HIZLAR,birlik,hizla,birlestir,onAltiya,guc,ucBul,kirp,sade,dagarcik,olcu,karar};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else kok.Kulak=api;
 })(typeof window!=='undefined'?window:globalThis);
