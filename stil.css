@@ -413,3 +413,39 @@ html:not(.iri) .evKutu{background:var(--t2);flex-direction:row;padding-right:0}.
 .calKutu b{font-size:min(1.05rem,5.1vw)}@media (max-width:350px){.calKutu{padding-left:9px;padding-right:4px}}
 
 .evKutu:not(.x),.calKutu:not(.x){box-shadow:none}
+
+/* ---- 4.2: ders ekranlarının tepesinde bölümün tablosu ---- */
+body.tablolu::before{content:"";position:fixed;inset:0 0 auto 0;height:min(40vh,380px);background:linear-gradient(#f8f3e900 34%,#f8f3e9b8 70%,#f8f3e9),var(--tablo) 50% 30%/cover no-repeat;pointer-events:none}
+.kontrast body.tablolu::before{content:none}
+.tablolu .foto,.tablolu .masa{border:5px solid #fffdf8;outline:1.5px solid var(--kenarA);outline-offset:0}
+.tablolu .kart .foto,.tablolu .kapanis .masa,.tablolu .kapanis .foto{border-width:0}.iri .tablolu .noktalar{padding:5px 3px;border-width:0}@media (max-width:360px){.tablolu .noktalar{padding:6px 5px}}
+.tablolu .soyleAd{background:#fffdf8;border:1.5px solid var(--k);border-radius:24px;padding:8px 26px}
+.tablolu .buyukSes{background:#fffdf8;border:2px solid var(--kenarA)}.tablolu[data-calan=en] .buyukSes{background:var(--altin)}
+.tablolu .noktalar{background:#fffdf8;border-radius:99px;padding:9px 12px;border:1.5px solid var(--k)}
+.tablolu #ana>h1{background:#fffdf8;border:1.5px solid var(--kenarA);border-radius:99px;padding:8px 24px}
+/* ---- 4.2: söyleyişi dinleme ---- */
+.ana.mik{background:linear-gradient(#c4562f,#9a3a18);color:#fff;border:1.5px solid #7d2c10}
+.ikiDg{display:flex;gap:9px}.ikiDg>*{flex:1 1 0;min-width:0;padding-left:6px;padding-right:6px}
+.mikDinler,.mikIzin{display:grid;justify-items:center;gap:8px;text-align:center;background:#fffdf8;border:1.5px solid var(--kenarA);border-radius:28px;padding:14px 16px}
+.mikDinler b{font-size:min(1.2rem,6.4vw);line-height:1.2}.mikIzin b{font-size:min(1.3rem,7vw)}.mikIzin p{font-size:min(.95rem,5vw);line-height:1.3}
+.mikTop{position:relative;display:grid;place-items:center;width:92px;height:92px;border-radius:50%;background:linear-gradient(#c4562f,#9a3a18);color:#fff;font-size:1.6rem;margin:14px}
+.mikIzin .mikTop{width:64px;height:64px;font-size:1.2rem;margin:0}
+.mikTop i{position:absolute;inset:0;border-radius:50%;background:#e3b04b66;transition:transform .12s linear;z-index:-1}.mikDinler{position:relative;z-index:0}
+.guven{display:flex;align-items:center;gap:8px;text-align:left;background:var(--nane);border-radius:16px;padding:8px 14px;color:var(--koyu);font-weight:650}
+#mikYer{width:100%}#mikYer:empty{display:none}
+.mikSonuc{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:12px;text-align:left;background:#fff6df;border:2px solid #dcb45c;border-radius:20px;padding:10px 16px;width:100%}
+.mikSonuc .ik{grid-row:span 2;width:2em;height:2em;color:#8a5a05}.mikSonuc b{font-size:min(1.2rem,6.6vw);line-height:1.15}.mikSonuc span{grid-column:2;font-size:min(.95rem,5.2vw)}
+.mikSonuc.iyi{background:var(--yesil);border-color:var(--kenarA);color:#fff}.mikSonuc.iyi .ik{color:#f6d489;grid-row:auto}
+.soyle .foto,.soylet .foto{width:min(100%,32vh);width:min(100%,32svh)}.mikDar .foto{width:min(100%,19vh);width:min(100%,19svh)}#ana.mikDar{gap:8px;padding-top:4px}
+@media (max-height:640px){.mikTop{width:64px;height:64px;margin:8px;font-size:1.2rem}.mikIzin .mikTop{display:none}.mikDinler,.mikIzin{padding:8px 12px;gap:5px}}
+@media (min-aspect-ratio:1/1) and (max-height:560px){.mikDinler{grid-template-columns:auto 1fr;align-items:center;text-align:left}}
+.kontrast .mikDinler,.kontrast .mikIzin,.kontrast .mikSonuc{border:2.5px solid #003a31}
+@media (max-height:640px){.tablolu #ana>h1{padding:1px 14px;border-width:0}}
+.tablolu #ana .secenek:not(.isik):not(.soluk){box-shadow:0 0 0 3px #fffdf8}
+.calKutular>:first-child:nth-last-child(odd){grid-column:1/-1}
+.mikKisa .foto,.mikKisa h1,.mikKisa .noktalar{display:none!important}#ana.mikKisa{gap:6px;padding:2px 4px}
+.mikKisa2 .soyleAd{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 12px;font-size:min(1.15rem,6vw);padding:4px 16px}.mikKisa2 .okunus{padding:4px 12px}.mikKisa2 .mikSonuc{padding:5px 12px}
+@media (min-aspect-ratio:1/1) and (max-height:480px){.mikTop{width:52px;height:52px;margin:4px}.mikIzin{padding:6px 14px;gap:3px}.mikIzin p{font-size:.9rem}.mikIzin .guven{padding:4px 10px}}
+.kontrast .tablolu #ana>h1{background:none;border-color:transparent}
+html .evKutu.evKutu:disabled{background:#ece5d6}
+.calKutu[data-is=soyletCalis] .evIk>img{object-position:50% 65%}
