@@ -480,3 +480,10 @@ html .evKutu.evKutu:disabled{background:#ece5d6}
 #indirYer progress{display:block;height:18px;margin:4px 0;accent-color:var(--yesil)}.indirSay{font-weight:700;text-align:center}#indirYer .indirTamam{display:flex;align-items:center;gap:10px;color:var(--yesil)}.indirTamam .ik{width:1.5em;height:1.5em;flex:none}
 .yeniTablo{display:flex;align-items:center;gap:12px;width:100%;max-width:420px;padding:8px 14px 8px 8px;background:#fffdf8;border:1.5px solid var(--kenarA);border-radius:20px;color:var(--murekkep);text-align:left;min-height:64px;flex:none}
 .yeniTablo img{width:76px;height:56px;object-fit:cover;border:4px solid #b98a2f;border-radius:3px;flex:none}.yeniTablo span{flex:1;min-width:0}.yeniTablo small{display:block;font-size:min(.8rem,4.2vw);color:var(--yumusak)}.yeniTablo b{display:block;font-size:min(1rem,5vw);line-height:1.2}.yeniTablo .ik{flex:none;width:1.2em;height:1.2em}
+
+/* 4.7: defter sayfasında her sözün resmi; ilk açılışta tablo fonlu karşılama */
+#ana .defterSatir{grid-template-columns:min(84px,20vw) minmax(0,1fr);column-gap:14px;align-content:center;padding:10px 12px}.defterSatir img{grid-row:1/span 3;align-self:center;width:100%;aspect-ratio:1;object-fit:cover;border-radius:16px;border:1.5px solid var(--kenarA)}.defterSatir>:not(img){grid-column:2}
+.hosgeldin{background:#fffdf8;border:1.5px solid var(--kenarA);border-radius:99px;padding:6px 26px;font-family:var(--baslik);font-weight:700;font-size:min(1.5rem,7.6vw);line-height:1.2;color:var(--koyu)}
+.tablolu[data-sayfa=ev] #ust{background:#fffdf8;border:1.5px solid var(--k);border-radius:99px;padding:0 12px}.tablolu[data-sayfa=ev]::before{height:min(56vh,520px)}
+@media (max-height:620px){.hosgeldin{display:none}}
+.tablolu[data-sayfa=ev] #ust{padding:0 8px}.tablolu[data-sayfa=ev] .logo{white-space:nowrap}

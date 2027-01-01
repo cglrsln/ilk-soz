@@ -335,7 +335,7 @@ function defter(){
 }
 function defterAc(b){
   const x=bolumSira().find(q=>q.id===b);if(!x){defter();return;}
-  ekran('defterSayfa',{ust:geriUst,icerik:`${afis(x.ad,b)}<div class="defterYaprak">${x.l.map(w=>`<button type="button" class="defterSatir" data-is="defterDinle" data-k="${w.id}"><b lang="en-US">${w.en}</b><em>${w.yaklasik}</em><small>${w.tr}</small></button>`).join('')}</div>`,alt:basilir()?dg('defterBas','Bu sayfayı kâğıda bas','yazici','ikincil',`data-b="${b}"`):''});
+  ekran('defterSayfa',{ust:geriUst,icerik:`${afis(x.ad,b)}<div class="defterYaprak">${x.l.map(w=>`<button type="button" class="defterSatir" data-is="defterDinle" data-k="${w.id}"><img src="${dosya(w.id+'-1.webp')}" alt="" loading="lazy" draggable="false"><b lang="en-US">${w.en}</b><em>${w.yaklasik}</em><small>${w.tr}</small></button>`).join('')}</div>`,alt:basilir()?dg('defterBas','Bu sayfayı kâğıda bas','yazici','ikincil',`data-b="${b}"`):''});
 }
 // ---------- Galerim ----------
 // Bölümlerin manzarası olan tablolar, bütün hâliyle. Bölümde bir ders bitince o bölümün tablosu açılır; soru sorulmaz.
@@ -377,7 +377,7 @@ async function kopyala(m){
   const t=document.createElement('textarea');let ok=false;t.value=m;t.style.cssText='position:fixed;opacity:0';document.body.append(t);t.select();try{ok=document.execCommand('copy');}catch{}t.remove();return ok;
 }
 // ---------- Deneme özeti: uzaktaki denemeciden bilgi almak için. Ad, sağlık kartı ve kişisel bilgi içermez; kendisi göndermezse cihazda kalır. ----------
-const SURUM='4.6.0';
+const SURUM='4.7.0';
 let oz='';
 function ozetYaz(){
   const d=D(),v=d.v,W=Object.entries(v.kelime).filter(([k])=>K(k)),top=a=>W.reduce((n,[,w])=>n+(w[a]||0),0),biten=d.gruplar.filter(g=>v.gruplar[g.id]&&v.gruplar[g.id].bitti),a=d.acik();

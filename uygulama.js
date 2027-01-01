@@ -58,7 +58,7 @@ function ekran(ad,{ust='',icerik,alt='',sinif='',tablo}){          // tablo: ba�
   $('#ust').innerHTML=ust;$('#ana').className=sinif||ad;$('#ana').innerHTML=icerik;hazirKoy();$('#alt').innerHTML=alt;
   $('#duyuru').textContent='';
   // Ders ekranlarının tepesinde bölümün tablosu durur; aşağı doğru zemine karışır.
-  const tb=MANZARALI.has(ad)&&(tablo||D.G(D.v.grup)?.bolum);document.body.classList.toggle('tablolu',!!tb);document.body.style.setProperty('--tablo',tb?`url("${dosya('manzara-'+tb+'.webp')}")`:'none');
+  const tb=(MANZARALI.has(ad)||ad==='ev'&&tablo)&&(tablo||D.G(D.v.grup)?.bolum);document.body.classList.toggle('tablolu',!!tb);document.body.style.setProperty('--tablo',tb?`url("${dosya('manzara-'+tb+'.webp')}")`:'none');
   $$('.buyukSes .ik').forEach(x=>x.insertAdjacentHTML('afterend',`<i class="dalga" aria-hidden="true">${'<i></i>'.repeat(5)}</i>`));   // İngilizce çalarken hoparlörün yerinde oynar.
   const kay=$('#ana');kay.scrollTop=0;window.scrollTo(0,0);kay.focus({preventScroll:true});
   serit();albumSigdir();
@@ -157,9 +157,9 @@ function ev(){
   const kk=is==='konusma'?kon:null,uu=is==='konAc'?gun:null,qq=is==='quizAc'?quiz:null,ss=is==='koseBasla'?kose:null,hh=is==='hikayeAc'?hik:null,B=D.bolumler.find(b=>b.id===g.bolum);
   const tamam=bitti&&sirada&&!kon&&!quiz&&!uu&&!ss&&!hh,ad=uu?uu.ad:ss?ss.ad:hh?hh.ad:kk?kk.ad:qq?'Neler hatırlıyorsun?':g.ad;if(tamam)yazi='Yeni ders';
   ekran('ev',{ust:logo+`<span class="ustIki">${dg('yardimEv','Yardım','yardim','ust-dg sade')}${dg('ayar','Ayarlar','ayar','ust-dg sade')}</span>`,
-    icerik:`${ilk?'':selamla()}<article class="kapak"><button type="button" class="sahneDg" data-is="evResim" aria-label="${ad}. ${yazi}.">${kk?`<span class="konKapak">${kisiYer(kk,B.id)}</span>`:uu?gunResim(uu):qq?quizResim(qq):ss?`<span class="konKapak">${A.sirResim(ss)}</span>`:hh?`<span class="konKapak hikKapak">${resim(hh.resim)}</span>`:kapakResim(g)}</button>
+    icerik:`${ilk?'<p class="hosgeldin">Hoş geldin</p>':selamla()}<article class="kapak"><button type="button" class="sahneDg" data-is="evResim" aria-label="${ad}. ${yazi}.">${kk?`<span class="konKapak">${kisiYer(kk,B.id)}</span>`:uu?gunResim(uu):qq?quizResim(qq):ss?`<span class="konKapak">${A.sirResim(ss)}</span>`:hh?`<span class="konKapak hikKapak">${resim(hh.resim)}</span>`:kapakResim(g)}</button>
       <div class="kapakYazi">${tamam?`<span class="etiket tamamEt">${svg('tamam')}Bugünlük tamam</span>`:`<span class="etiket">${ust||bolumNo(B.id)+'. bölüm · '+B.ad}</span>`}<h1>${ad}</h1>${ilk?'':adimlar(B.id,(kk||qq||uu||g).id)}${ana(is,yazi,ik,`data-g="${(ss||kk||uu||hh||qq||g).id}"`)}${ikinci}</div></article>${ilk?'':`<button type="button" class="haftaDg" data-is="basardim" aria-label="Başardıklarım">${A.haftaSerit()}${svg('kupa')}</button>`+evKutulari()}${v.sessiz&&ilk?'<p class="not">Resimlerle çalışıyorsun. Ses kapalı.</p>':''}${D.kayitli?'':'<p class="not">Bu cihazda ilerleme kaydedilemiyor.</p>'}`,
-    alt:eklenebilir()&&(ilk?elma:!elma&&bitti)?dg('telefonaEkle','Telefonuma ekle','resim','ikincil'):'',sinif:'ev'+(ilk?' ilk':'')+(ikinci?' iki':'')});
+    alt:eklenebilir()&&(ilk?elma:!elma&&bitti)?dg('telefonaEkle','Telefonuma ekle','resim','ikincil'):'',sinif:'ev'+(ilk?' ilk':'')+(ikinci?' iki':''),tablo:ilk?'ilk':''});
   setTimeout(()=>Indir.hazirla(B.id),2500);
 }
 const afis=(ad,r)=>`<header class="afis"><img src="${dosya((['sabah','gunduz','aksam'].includes(r)?'selam-':'manzara-')+r+'.webp')}" alt="" draggable="false"><h1>${ad}</h1></header>`; // panoramalı sayfa başlığı
