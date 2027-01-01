@@ -44,10 +44,13 @@ window.Mikrofon=(function(){
     await hazirla();const d=Kulak.dagarcik(hedef,kelimeler),bak=async x=>{
       const siki=await tani(x,d.siki);if(Kulak.karar(hedef.en,siki,'',d.siki,d.es)==='dogru')return {karar:'dogru',siki,genis:''};
       const genis=await tani(x,d.genis);return {karar:Kulak.karar(hedef.en,siki,genis,d.siki,d.es),siki,genis,kelime:Kulak.duyulanlar(hedef.en,siki,genis)};};
-    const ilk=await bak(ses);if(ilk.karar==='dogru'||ilk.karar==='sessiz'||Kulak.sade(hedef.en).includes(' '))return ilk;
-    const l=[ilk.karar];
-    for(const k of Kulak.HIZLAR){l.push((await bak(Kulak.hizla(ses,k))).karar);if(Kulak.birlik(l)==='dogru'||ilk.karar!=='yakin'&&l[1]!=='dogru')break;}
-    return {...ilk,karar:Kulak.birlik(l)};
+    const ilk=await bak(ses);if(ilk.karar==='dogru'||ilk.karar==='sessiz')return ilk;
+    if(!Kulak.sade(hedef.en).includes(' ')){const l=[ilk.karar];
+      for(const k of Kulak.HIZLAR){l.push((await bak(Kulak.hizla(ses,k))).karar);if(Kulak.birlik(l)==='dogru'||ilk.karar!=='yakin'&&l[1]!=='dogru')break;}
+      if(Kulak.birlik(l)==='dogru')return {...ilk,karar:'dogru'};}
+    // Heceleyerek söylendiyse duruşlar kısaltılıp bir kez daha dinlenir.
+    const b=Kulak.bitistir(ses);if(b&&(await bak(b)).karar==='dogru')return {...ilk,karar:'dogru'};
+    return ilk;
   }
   // Dinler; söz bitince, "Bitti"ye dokununca veya süre dolunca durur. Sonuç: {ses:16 kHz, konustu}. seviye(0..1) dalga için.
   async function dinle({seviye=()=>{},basladi=()=>{},soz=false}={}){const enUzun=soz?12:9;

@@ -38,16 +38,24 @@ function olcu(hedef,duyulan){
   const tam=oz.length?oz.every(([,v])=>v)&&oran>=.5&&kalan.length<=Math.max(1,t.length/2):oran>=.75;
   return {tam,az:tam||(ana.length?ana.every(([,v])=>v)&&oran>=.3:oran>=.5)};
 }
+// Söz birkaç kez söylenmişse ("water, water, water") veya yarım kalıp baştan alınmışsa en iyi söyleyiş seçilir.
+function tekle(t,s){
+  const w=t.split(' '),k=s.split(' ').filter(Boolean);
+  if(w.length===1){if(k.length<3)return s;const n={};for(const x of k)n[x]=(n[x]||0)+1;const e=Object.keys(n).sort((a,b)=>n[b]-n[a])[0];return n[e]>k.length/2?e:s;}
+  const say=(l,x)=>l.filter(y=>y===x).length;if(k.length<w.length+2||!w.some(x=>!KUCUK.has(x)&&say(k,x)>say(w,x)||KUCUK.has(x)&&say(k,x)>say(w,x)+1))return s;
+  let en=s,puan=-1;for(let i=0;i<k.length;i++)for(let n=w.length;n<=w.length+1&&i+n<=k.length;n++){const p=k.slice(i,i+n),v=w.filter((x,j)=>p[j]===x).length+w.filter(x=>p.includes(x)).length-(n-w.length);if(v>=puan){puan=v;en=p.join(' ');}}   // Eşitse sonuncusu: insan kendini düzelterek söyler.
+  return en;
+}
 // siki: benzer sözler arasından duyulan. genis: yalnız bu söz varken duyulan. Sonuç: 'dogru' | 'yakin' | 'olmadi' | 'sessiz'
 function karar(hedef,siki,genis,liste=[],es={}){
-  const t=sade(hedef),tek=!t.includes(' '),h=sade(siki.replace(/\[unk\]/g,' ')),gz=cevir(t,genis.replace(/\[unk\]/g,' '),false),g=olcu(hedef,gz);
+  const t=sade(hedef),top=x=>tekle(t,sade(x.replace(/\[unk\]/g,' '))),ses=!!(siki||genis);siki=top(siki);genis=top(genis);const tek=!t.includes(' '),h=sade(siki.replace(/\[unk\]/g,' ')),gz=cevir(t,genis.replace(/\[unk\]/g,' '),false),g=olcu(hedef,gz);
   const s=es[h]==='ayni'||es[h]==='sor'&&g.tam?t:h===t?t:tek&&es[h]?h:!tek||!liste.includes(h)?cevir(t,h,g.tam):h,baska=s!==t&&liste.some(x=>x!=='[unk]'&&x===s);
   if(!baska&&olcu(hedef,s).tam)return 'dogru';
   if(!s&&g.tam)return 'dogru';                                   // Başka bir söze benzemedi, bu söze benzedi.
   if(!tek&&!baska&&g.tam&&t.split(' ').filter(x=>!SORU.has(x)).every(x=>gz.split(' ').includes(x)))return 'dogru';   // Kalıbın bütün kelimeleri duyuldu.
   if(baska&&t.split(' ').length>1&&s.split(' ').some(x=>!KUCUK.has(x)&&!t.split(' ').includes(x))&&!t.split(' ').every(x=>gz.split(' ').includes(x)))return 'olmadi';
   if(g.az||olcu(hedef,s).az)return 'yakin';
-  return siki||genis?'olmadi':'sessiz';
+  return ses?'olmadi':'sessiz';
 }
 // Kalıbın hangi kelimeleri duyuldu? Ekranda duyulanlar işaretlenir.
 function duyulanlar(hedef,siki,genis){const t=sade(hedef),v=new Set((cevir(t,siki.replace(/\[unk\]/g,' '),true)+' '+cevir(t,genis.replace(/\[unk\]/g,' '),true)).split(' '));return t.split(' ').map(x=>v.has(x));}
@@ -56,6 +64,13 @@ function duyulanlar(hedef,siki,genis){const t=sade(hedef),v=new Set((cevir(t,sik
 const HIZLAR=[.9,1.12];
 function birlik([ilk,...ek]){const n=ek.filter(x=>x==='dogru').length;return ilk==='dogru'||ilk==='yakin'&&n>0||n>1?'dogru':ilk;}
 function hizla(x,k){const n=Math.floor(x.length/k),y=new Float32Array(n);for(let i=0;i<n;i++){const m=i*k,a=Math.floor(m),f=m-a;y[i]=x[a]*(1-f)+(x[a+1]||0)*f;}return y;}
+// Okunuşu yazısını heceleyerek söyleyenler için: söz içindeki duruşları kısaltır ("vo … tır" → "votır"). Duruş yoksa null döner. x: 16 kHz
+function bitistir(x,kal=3){
+  const n=320,g=[];for(let i=0;i+n<=x.length;i+=n)g.push(guc(x.subarray(i,i+n)));if(!g.length)return null;
+  const es=Math.max(.004,Math.max(...g)*.08),a=g.findIndex(v=>v>es);let b=g.length-1;while(b>a&&g[b]<=es)b--;if(a<0)return null;
+  const l=[];let s=0,atilan=0;g.forEach((v,i)=>{s=v>es?0:s+1;if(i<a||i>b||s<=kal)l.push(x.subarray(i*n,(i+1)*n));else atilan++;});
+  return atilan<4?null:hizla(birlestir(l),1.15);
+}
 // ---------- Ses hazırlığı ----------
 function birlestir(l){let n=0;for(const x of l)n+=x.length;const y=new Float32Array(n);n=0;for(const x of l){y.set(x,n);n+=x.length;}return y;}
 // Telefonun hızından (44100, 48000…) 16000'e indirir. Önce tiz kesilir, yoksa "s" ve "ş" bozulur.
@@ -108,6 +123,6 @@ function kirp(x){
   const en=Math.max(...g),es=Math.max(.004,en*.06);let a=g.findIndex(v=>v>es),b=g.length-1;while(b>a&&g[b]<=es)b--;if(a<0)return x;
   const y=x.slice(Math.max(0,(a-15)*n),Math.min(x.length,(b+20)*n));let tepe=0;for(const v of y)tepe=Math.max(tepe,Math.abs(v));const k=tepe>0?Math.min(8,.7/tepe):1;return k>1?y.map(v=>v*k):y;
 }
-const api={temizle,ortam,agizlar,duyulanlar,cevir,HIZLAR,birlik,hizla,birlestir,onAltiya,guc,ucBul,kirp,sade,dagarcik,olcu,karar};
+const api={bitistir,tekle,temizle,ortam,agizlar,duyulanlar,cevir,HIZLAR,birlik,hizla,birlestir,onAltiya,guc,ucBul,kirp,sade,dagarcik,olcu,karar};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else kok.Kulak=api;
 })(typeof window!=='undefined'?window:globalThis);

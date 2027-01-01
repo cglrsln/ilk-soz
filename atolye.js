@@ -155,7 +155,7 @@ const RAKAM=['zero','one','two','three','four','five','six','seven','eight','nin
 // Türkçe harfler İngilizcedeki en yakın harfe çevrilir; pasaportta da böyle yazılır.
 const sadeAd=s=>s.toLocaleUpperCase('tr').replace(/[ÇĞIİÖŞÜÂÎÛ]/g,c=>({Ç:'C',Ğ:'G',I:'I',İ:'I',Ö:'O',Ş:'S',Ü:'U',Â:'A',Î:'I',Û:'U'}[c]));
 function harfAd(){
-  ekran('harfAd',{ust:geriUst,icerik:`<h1>Harf harf söyle</h1><label class="buyukAlan"><span>Adın, soyadın veya telefon numaran</span><input id="harfGir" maxlength="24" autocomplete="off" autocapitalize="words" spellcheck="false" value="${kacis(D().v.kart.ad||'')}"></label><div class="harfSira" id="harfSira" aria-live="polite"></div><p class="satir" id="harfNot"></p>`,
+  ekran('harfAd',{ust:geriUst,icerik:`${afis('Harf harf söyle','telefon')}<label class="buyukAlan"><span>Adın, soyadın veya telefon numaran</span><input id="harfGir" maxlength="24" autocomplete="off" autocapitalize="words" spellcheck="false" value="${kacis(D().v.kart.ad||'')}"></label><div class="harfSira" id="harfSira" aria-live="polite"></div><p class="satir" id="harfNot"></p>`,
     alt:ana('harfOku','Harf harf oku','ses')});
   $('#harfGir').addEventListener('input',harfCiz);harfCiz();soyle(az('tr.harf_ad',2));
 }
@@ -244,7 +244,7 @@ function kart(){
 }
 function kartYaz(){
   const v=D().v.kart;
-  ekran('kartYaz',{ust:geriUst,icerik:`<h1>Sağlık kartım</h1><p class="satir">Yalnızca bu telefonda durur. Hiçbir yere gönderilmez. İstemediğin yeri boş bırak.</p>${DURUM.map(([k,t])=>`<button type="button" class="anahtar kutu" role="switch" aria-checked="${!!v['d_'+k]}" data-is="kartDurum" data-k="${k}"><span><b>${t}</b></span><i></i></button>`).join('')}${KART.map(([k,t])=>`<label class="buyukAlan"><span>${t}</span><input data-kart="${k}" maxlength="90" autocomplete="off" ${k==='tel'?'inputmode="tel"':''} value="${kacis(v[k]||'')}"></label>`).join('')}`,alt:ana('kartKaydet','Kaydet','tamam')});
+  ekran('kartYaz',{ust:geriUst,icerik:`${afis('Sağlık kartım','doktorda')}<p class="satir">Yalnızca bu telefonda durur. Hiçbir yere gönderilmez. İstemediğin yeri boş bırak.</p>${DURUM.map(([k,t])=>`<button type="button" class="anahtar kutu" role="switch" aria-checked="${!!v['d_'+k]}" data-is="kartDurum" data-k="${k}"><span><b>${t}</b></span><i></i></button>`).join('')}${KART.map(([k,t])=>`<label class="buyukAlan"><span>${t}</span><input data-kart="${k}" maxlength="90" autocomplete="off" ${k==='tel'?'inputmode="tel"':''} value="${kacis(v[k]||'')}"></label>`).join('')}`,alt:ana('kartKaydet','Kaydet','tamam')});
   soyle(az('tr.kart',2));
 }
 function kartDurum(b){const k='d_'+b.dataset.k,v=D().v.kart;v[k]=!v[k];b.setAttribute('aria-checked',v[k]);D().kaydet();}
@@ -296,7 +296,7 @@ function benHepsi(){
 }
 function benYaz(){
   const b=D().v.ben;
-  ekran('benYaz',{ust:geriUst,icerik:`<h1>Kendini anlat</h1><p class="satir">Yazdıkların yalnızca bu telefonda durur. İstemediğin yeri boş bırak.</p>
+  ekran('benYaz',{ust:geriUst,icerik:`${afis('Kendini anlat','ben')}<p class="satir">Yazdıkların yalnızca bu telefonda durur. İstemediğin yeri boş bırak.</p>
     <label class="buyukAlan"><span>Adın</span><input data-ben="ad" maxlength="24" autocomplete="off" value="${kacis(b.ad||'')}"></label><label class="buyukAlan"><span>Oturduğun şehir</span><input data-ben="sehir" maxlength="24" autocomplete="off" value="${kacis(b.sehir||'')}"></label>
     ${BENSAY.map(([k,s])=>`<div class="kutu sayac"><b>${s}</b><div>${dg('benSay','','eksi','yuvar',`data-k="${k}" data-y="-1" aria-label="${s} Azalt"`)}<output id="say_${k}" aria-live="polite">${b[k]||'–'}</output>${dg('benSay','','arti','yuvar',`data-k="${k}" data-y="1" aria-label="${s} Artır"`)}</div></div>`).join('')}
     ${[['evli','Evliyim'],['emekli','Emekliyim']].map(([k,t])=>`<button type="button" class="anahtar kutu" role="switch" aria-checked="${!!b[k]}" data-is="benDurum" data-k="${k}"><span><b>${t}</b></span><i></i></button>`).join('')}`,alt:ana('benKaydet','Cümlelerimi göster','tamam')});
@@ -368,7 +368,7 @@ async function coz(m){
 let ts='',gelen=null;
 function tasi(){
   const n=Object.keys(D().v.kelime).filter(K).length;ts='';gelen=null;
-  ekran('tasi',{ust:geriUst,icerik:`<h1>Kaydımı taşı</h1><section class="kutu"><h2>1. Eski telefonda</h2><p>Bu telefonda ${n} söz var. Kaydını kopyala, kendine mesaj olarak gönder.</p>${navigator.share?dg('tasiPaylas','Kaydımı gönder','ileri','ikincil'):''}${dg('tasiKopya','Kaydımı kopyala','dizi','ikincil')}<p id="tasiSonuc" role="status"></p></section>
+  ekran('tasi',{ust:geriUst,icerik:`${afis('Kaydımı taşı','gezide')}<section class="kutu"><h2>1. Eski telefonda</h2><p>Bu telefonda ${n} söz var. Kaydını kopyala, kendine mesaj olarak gönder.</p>${navigator.share?dg('tasiPaylas','Kaydımı gönder','ileri','ikincil'):''}${dg('tasiKopya','Kaydımı kopyala','dizi','ikincil')}<p id="tasiSonuc" role="status"></p></section>
     <section class="kutu"><h2>2. Yeni telefonda</h2><p>Gelen mesajın tamamını kopyala, buraya yapıştır.</p><label class="buyukAlan"><span>Kayıt yazısı</span><textarea id="tasiAlan" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea></label>${dg('tasiBak','Kaydı getir','tamam','ikincil')}<div id="tasiBak" role="status"></div></section><p class="satir">Sağlık kartın ve kişisel bilgilerin taşınmaz. Onları yeni telefonda yeniden yazarsın.</p>`});
   kodla(D().disari()).then(x=>{ts=x;});
 }
@@ -377,7 +377,7 @@ async function kopyala(m){
   const t=document.createElement('textarea');let ok=false;t.value=m;t.style.cssText='position:fixed;opacity:0';document.body.append(t);t.select();try{ok=document.execCommand('copy');}catch{}t.remove();return ok;
 }
 // ---------- Deneme özeti: uzaktaki denemeciden bilgi almak için. Ad, sağlık kartı ve kişisel bilgi içermez; kendisi göndermezse cihazda kalır. ----------
-const SURUM='4.5.0';
+const SURUM='4.6.0';
 let oz='';
 function ozetYaz(){
   const d=D(),v=d.v,W=Object.entries(v.kelime).filter(([k])=>K(k)),top=a=>W.reduce((n,[,w])=>n+(w[a]||0),0),biten=d.gruplar.filter(g=>v.gruplar[g.id]&&v.gruplar[g.id].bitti),a=d.acik();
@@ -386,7 +386,7 @@ function ozetYaz(){
 }
 function ozet(){
   oz=ozetYaz();
-  ekran('ozet',{ust:geriUst,icerik:`<h1>Deneme özeti</h1><p class="satir">Adın ve sağlık bilgilerin burada yok. Göndermezsen bu telefonda kalır.</p><section class="kutu ozetKutu">${oz.split('\n').slice(1).map(x=>{const i=x.indexOf(': ');return `<p><b>${x.slice(0,i)}</b><span>${x.slice(i+2)}</span></p>`;}).join('')}</section><p id="ozetSonuc" role="status"></p>`,
+  ekran('ozet',{ust:geriUst,icerik:`${afis('Deneme özeti','gunum')}<p class="satir">Adın ve sağlık bilgilerin burada yok. Göndermezsen bu telefonda kalır.</p><section class="kutu ozetKutu">${oz.split('\n').slice(1).map(x=>{const i=x.indexOf(': ');return `<p><b>${x.slice(0,i)}</b><span>${x.slice(i+2)}</span></p>`;}).join('')}</section><p id="ozetSonuc" role="status"></p>`,
     alt:(navigator.share?dg('ozetGonder','Özeti gönder','ileri','ikincil'):'')+dg('ozetKopya','Özeti kopyala','dizi','ikincil')});
 }
 async function ozetKopya(){const s=$('#ozetSonuc'),ok=await kopyala(oz);if(s.isConnected){s.textContent=ok?'Kopyalandı. Şimdi mesaj uygulamanı aç ve yapıştır.':'Kopyalanamadı. Bir daha dokun.';s.scrollIntoView({block:'nearest'});}}
