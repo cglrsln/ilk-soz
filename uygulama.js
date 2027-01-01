@@ -122,7 +122,8 @@ function sesSorunu(){
   $$('[data-bekle]').forEach(b=>{b.disabled=false;});
   if($('#sorun'))return;
   const d=document.createElement('div');d.id='sorun';d.setAttribute('role','alert');
-  d.innerHTML=`<b>Ses çalınamadı.</b><p>Bir daha deneyelim.</p>${ana('sorunTekrar','Tekrar dinle','ses')}${dg('sorunResim','Resimlerle devam et','resim','ikincil')}`;
+  const ag=window.CANLI&&navigator.onLine===false;
+  d.innerHTML=`<b>${ag?'İnternet yok.':'Ses çalınamadı.'}</b><p>${ag?'Bu ses daha telefonuna inmemiş. İnternet gelince bir daha dokun.':'Bir daha deneyelim.'}</p>${ana('sorunTekrar','Tekrar dinle','ses')}${dg('sorunResim','Resimlerle devam et','resim','ikincil')}`;
   $('#kabuk').append(d);$('.ana',d).focus();
 }
 function sorunuKapat(){const d=$('#sorun');if(d)d.remove();}
@@ -159,6 +160,7 @@ function ev(){
     icerik:`${ilk?'':selamla()}<article class="kapak"><button type="button" class="sahneDg" data-is="evResim" aria-label="${ad}. ${yazi}.">${kk?`<span class="konKapak">${kisiYer(kk,B.id)}</span>`:uu?gunResim(uu):qq?quizResim(qq):ss?`<span class="konKapak">${A.sirResim(ss)}</span>`:hh?`<span class="konKapak hikKapak">${resim(hh.resim)}</span>`:kapakResim(g)}</button>
       <div class="kapakYazi">${tamam?`<span class="etiket tamamEt">${svg('tamam')}Bugünlük tamam</span>`:`<span class="etiket">${ust||bolumNo(B.id)+'. bölüm · '+B.ad}</span>`}<h1>${ad}</h1>${ilk?'':adimlar(B.id,(kk||qq||uu||g).id)}${ana(is,yazi,ik,`data-g="${(ss||kk||uu||hh||qq||g).id}"`)}${ikinci}</div></article>${ilk?'':`<button type="button" class="haftaDg" data-is="basardim" aria-label="Başardıklarım">${A.haftaSerit()}${svg('kupa')}</button>`+evKutulari()}${v.sessiz&&ilk?'<p class="not">Resimlerle çalışıyorsun. Ses kapalı.</p>':''}${D.kayitli?'':'<p class="not">Bu cihazda ilerleme kaydedilemiyor.</p>'}`,
     alt:eklenebilir()&&(ilk?elma:!elma&&bitti)?dg('telefonaEkle','Telefonuma ekle','resim','ikincil'):'',sinif:'ev'+(ilk?' ilk':'')+(ikinci?' iki':'')});
+  setTimeout(()=>Indir.hazirla(B.id),2500);
 }
 const afis=(ad,r)=>`<header class="afis"><img src="${dosya((['sabah','gunduz','aksam'].includes(r)?'selam-':'manzara-')+r+'.webp')}" alt="" draggable="false"><h1>${ad}</h1></header>`; // panoramalı sayfa başlığı
 const simge=n=>`<img src="${dosya('simge-'+n+'.webp')}" alt="" draggable="false">`;
@@ -408,13 +410,15 @@ function zorMola(k){
   ekran('zormola',{ust:dersUst(),icerik:`<h1>Sonra yine bakarız.</h1>${ikili([k])}<p class="satir">Acelemiz yok. İstersen biraz ara ver.</p>`,alt:ana('ilerle','Devam et')+dg('ara','Ara ver','mola','ikincil')});
   soyle(['tr.mola_zor']);
 }
-function kapanis(){
+function kapanis(sus){
   const s=D.o(),ids=D.ozetKelimeler(),n=Math.min(5,s.kendi.length),g=D.G(s.grup),tekrar=s.tur==='tekrar',sayi=['','bir','iki','üç','dört','beş'][n];
   const daha=tekrar&&D.tekrarSirasi(),yeni=tekrar&&!daha&&!s.tekli&&!D.acik()&&(D.siradakiKose()||D.siradakiKonusma()||D.siradakiHikaye()||D.siradakiGrup());
+  const x=bolumGrup(g.bolum).reduce((t,y)=>{const v=y.id!==g.id&&D.v.gruplar[y.id];return t+(v?v.bitti+v.gorselBitti:0);},0)+(D.v.gruplar[g.id]?D.v.gruplar[g.id].bitti+D.v.gruplar[g.id].gorselBitti:0);
+  const tb=!tekrar&&x<2&&IC.galeri.find(t=>t.b===g.bolum);   // Bölümün ilk dersi bitti: tablosu galeriye geldi.
   const govde=tekrar||!g.tamam?ikili(ids):`<div class="masa z-${g.zemin}"><img class="zemin" src="${dosya('zemin-'+g.zemin+'.webp')}" alt="">${g.kelimeler.map((w,i)=>`<button type="button" class="nesne masada n-${w.id}" data-is="albumDinle" data-k="${w.id}" style="--yer:${i}" aria-label="${w.tr}. Dinlemek için dokun.">${kes(w.id)}</button>`).join('')}</div><div class="kelimeSerit">${ids.map(k=>`<span><b>${K(k).tr}</b><i lang="en-US">${K(k).en}</i></span>`).join('')}</div>`;
-  ekran('kapanis',{ust:'<span class="orta"></span>',icerik:`<svg class="halka" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="40"/><circle class="dol" cx="48" cy="48" r="40" transform="rotate(-90 48 48)"/><path d="m32 49 11 11 21-23"/></svg><h1>${sessiz()||s.gorseldi?'Resimlerle çalıştın.':n?`Bugün ${sayi} kelimeyi kendin buldun.`:'Bugünkü çalışma bitti.'}</h1>${govde}<p class="satir">${sessiz()||s.gorseldi?'İstersen sesleri açıp dinleyerek de dene.':'Dinlemek için resme dokun.'}</p>`,
+  ekran('kapanis',{ust:'<span class="orta"></span>',icerik:`<svg class="halka" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="40"/><circle class="dol" cx="48" cy="48" r="40" transform="rotate(-90 48 48)"/><path d="m32 49 11 11 21-23"/></svg><h1>${sessiz()||s.gorseldi?'Resimlerle çalıştın.':n?`Bugün ${sayi} kelimeyi kendin buldun.`:'Bugünkü çalışma bitti.'}</h1>${govde}<p class="satir">${sessiz()||s.gorseldi?'İstersen sesleri açıp dinleyerek de dene.':'Dinlemek için resme dokun.'}</p>${tb?`<button type="button" class="yeniTablo" data-is="tablo" data-b="${tb.b}"><img src="${dosya('tablo-'+tb.b+'.webp')}" alt="" draggable="false"><span><small>Galerine yeni tablo geldi</small><b>${tb.tr}</b></span>${svg('ileri')}</button>`:''}`,
     alt:ana('bitir','Bugünlük yeter','tamam')+(daha?dg('birazDaha','Biraz daha','ileri','ikincil'):yeni?dg('yeniDers','Yeni derse geç','ileri','ikincil'):dg('hepsiniDinle','Bir daha dinle','ses','ikincil'))});
-  S.ids=ids;
+  S.ids=ids;if(sus===true)return;
   const o=ids.length===3&&!tekrar?[g.tur==='soz'?'tr.bugun_soz':`tr.grup.${g.id}.ozet3`,400]:tekrar?['tr.tekrar_bitti',400]:[];
   soyle([...o,...(!o.length&&n&&n<4?['tr.bugun'+n,400]:[]),...az(daha?'tr.biraz_daha':yeni?'tr.yeni_ders':'tr.yarin',3),...az('tr.kapanis_yol',2)]);
 }
@@ -799,6 +803,7 @@ function ayar(){
     <section class="kutu"><h2>Sesleri dene</h2><div class="uclu">${dg('denemeTr','Türkçe','ses','yan')}${dg('denemeEn','İngilizce','ses','yan')}${Mikrofon.destek()?dg('mikDene','Mikrofon','mikrofon','yan'):''}</div><p id="ayarSonuc" role="status"></p></section>
     <section class="kutu"><h2>Yazı boyutu</h2><div class="uclu" role="group">${[[1,'Normal'],[1.2,'Büyük'],[1.4,'Çok büyük']].map(([n,y])=>dg('yazi',y,'','yan'+(a.yazi===n?' secili':''),`data-n="${n}" aria-pressed="${a.yazi===n}"`)).join('')}</div></section>
     <section class="kutu">${anahtar('sessiz','Resimlerle çalış',D.v.sessiz,'Ses çalmaz. Dinleme çalışması ayrıca saklanır.')}${anahtar('oto','Öğretmen kendiliğinden konuşsun',a.oto,'Ekran okuyucu kullanıyorsan kapatabilirsin.')}${Mikrofon.destek()?anahtar('mik','Söyleyişimi dinle',a.mik!==false,'Mikrofonla. Sesin bu telefonda kalır, kaydedilmez.'):''}${anahtar('cok','Her seferinde anlat',a.cok,'Öğretmen ne yapacağını her soruda yeniden söyler.')}${anahtar('sakin','Hareketleri azalt',a.sakin)}${anahtar('kontrast','Daha belirgin renkler',a.kontrast)}</section>
+    ${Indir.var()?'<section class="kutu" id="indirYer" aria-live="polite"></section>':''}
     ${eklenebilir()?dg('telefonaEkle','Telefonuma ekle','resim','ikincil'):''}
     ${deneme?'':dg('tasi','Kaydımı başka telefona taşı','ileri','ikincil')}
     <details class="kutu"><summary>Kendi cümleni dinle</summary><p>Hazır cümlelerden birini dinle.</p>${[1,2,3].map(n=>dg('ornek',IC.cumleler['ornek'+n],'ses','ikincil',`data-n="${n}"`)).join('')}
@@ -807,7 +812,22 @@ function ayar(){
     <details class="kutu"><summary>Söyleyiş dinleme hakkında</summary><p>Söylediğini telefonun içindeki bir program dinler. Ses internete çıkmaz ve saklanmaz. Sonuç bir öğretmenin kulağı kadar kesin değildir; bazen yanılabilir.</p><p>Program: Vosk ve Kaldi, Alpha Cephei. Tarayıcı uyarlaması vosk-browser, Ciaran O'Reilly. İngilizce model: vosk-model-small-en-us-0.15. Hepsi Apache 2.0. Motor ve model bu uygulama için uyarlandı.</p></details>
     <details class="kutu"><summary>Resimler hakkında</summary><p>Uygulamadaki tablolar ünlü ressamların eserleri. Chicago Sanat Enstitüsü bunları herkesin kullanımına açtı.</p><ul class="kaynakList">${IC.kaynaklar.tablo.map(([e,k,y])=>`<li>${kacis(k)}, ${kacis(e)}, ${kacis(y)}</li>`).join('')}</ul><p>Fotoğraflar Wikimedia Commons'tan alındı. Kare biçimde kesildi, bazılarının ışığı ayarlandı. CC BY-SA lisanslı olanların kesilmiş hâli de aynı lisansla paylaşılır. Her fotoğrafın sayfası commons.wikimedia.org adresinde, aşağıdaki adıyla bulunur.</p><ul class="kaynakList">${IC.kaynaklar.foto.map(([a,k,l,u,lu])=>`<li>${kacis(a)}, ${kacis(k)}, ${kacis(l)}${lu?` (${kacis(lu.replace(/^https?:\/\/|\/(deed.*)?$/g,''))})`:''}</li>`).join('')}</ul><p>İnsan, el ve işaret çizimleri: Microsoft Fluent Emoji, MIT.</p></details>
     <details class="kutu"><summary>Uygulamayı deneyen kişi için</summary><p>Beş çalışmayı ve ertesi günü tek tek aç. Gerçek öğrenci kaydı değişmez.</p>${dg('denemeOdasi','Deneme odasını aç','ileri','ikincil')}<p>Uygulama nasıl gidiyor? Kısa bir özet hazırlar. Kendin göndermezsen hiçbir yere gitmez.</p>${dg('ozet','Deneme özetini göster','ileri','ikincil')}</details>`});
+  indirYaz();
 }
+// Canlı adreste: bütün dersleri bir kerede telefona indirir. Ana ekranda bir bölüm sonrası zaten kendiliğinden iner.
+let indirOlcu=null;
+async function indirYaz(taze=true){
+  const y=$('#indirYer');if(!y)return;const d=Indir.durum,mb=b=>Math.max(1,Math.round(b/1e6));
+  if(d.tur==='hepsi'||d.tur==='motor'){
+    const t=d.tur==='motor'?99:d.top?Math.floor(d.inen/d.top*98):0;
+    if(!$('progress',y))y.innerHTML=`<h2>İnternetsiz kullan</h2><p>Dersler telefonuna iniyor. Bu sırada çalışmaya devam edebilirsin.</p><progress max="100"></progress><p class="indirSay"></p>${dg('indirDur','Durdur','dur','ikincil')}`;
+    $('progress',y).value=t;const s=`Yüzde ${t}`;if($('.indirSay',y).textContent!==s)$('.indirSay',y).textContent=s;return;}
+  if(taze||!indirOlcu){try{indirOlcu=await Indir.bak();}catch{indirOlcu=null;}if(!$('#indirYer')||['hepsi','motor'].includes(Indir.durum.tur))return;}
+  const o=indirOlcu,z=$('#indirYer');
+  z.innerHTML=`<h2>İnternetsiz kullan</h2>`+(o&&o.tamam?`<p class="indirTamam">${svg('tamam')}<b>Bütün dersler telefonunda.</b></p><p>İnternet kesilse de çalışır.</p>`:
+    `<p>${d.hata==='yer'?'Telefonda yer kalmadı. İnen dersler duruyor.':d.hata?'İnternet kesildi. İnen dersler duruyor, kaldığı yerden devam eder.':`Bütün dersleri telefonuna indir, internet kesilse de çalışsın.${o?` ${mb(o.bayt)} MB. Evdeki internetle indirmen iyi olur.`:''}`}</p>${dg('indirHepsi',d.hata?'İndirmeye devam et':'Bütün dersleri indir','ileri','ikincil')}`);
+}
+Indir.dinle(d=>{if(sayfa==='ayar'&&(d.tur!=='sessiz'))indirYaz(d.tur==='');});
 function gorunum(){
   const a=gercekD.v.ayar,r=document.documentElement;
   r.style.setProperty('--olcek',a.yazi);r.classList.toggle('iri',parseFloat(getComputedStyle(r).fontSize)>22);     // Telefonun kendi büyük yazı ayarı da sayılır.
@@ -872,7 +892,7 @@ const isler={
   bolum(b){bolum(b.dataset.b);},konusmalar,radyo(){isler.dinletBasla();},bolumDinle(b){radyo(b.dataset.b,+b.dataset.i||0);},radyoDur(){Ses.sus();if(radyo.b)bolumSon(radyo.b);else ev();},telefonaEkle,ekleSimdi,lazimSoyle(){soyle([enId(S.k)],{zorla:true});},
   konusma(b){konusmaBasla(b.dataset.g);},konIleri,konDinle(){soyle(S.liste,{zorla:true});},konYardim(){konYardim();},konSec(b){konSec(b.dataset.k,b);},konSoz(b){soyle([b.dataset.ses],{zorla:true});},konBastan,konRol(){konusmaBasla(kon.c.id,true);},rolAc,
   yaziCalis,yaziSec(b){yaziSec(b.dataset.k,b);},yaziDinle(){soyle([enId(S.k)],{zorla:true});},yaziIleri(){yz.i++;yazi();},
-  soyledim(){D.soyleAc();soyleSonuc(true);},mikBasla(){mikBasla();},mikKabul(){D.v.ayar.mik=true;D.kaydet();mikBasla();},mikRed(){D.v.ayar.mik=false;D.kaydet();if(sayfa==='soyle')isler.soyledim();else geri();},mikBitti(){Mikrofon.bitir();},mikDene,mikDeneBitir(){ayar();},mikBirak(){D.soyledi(false);ilerle();},mikGec(){A.soyletIleri();},soyleIyi(){soyleBitir(true);},soyleOlsun(){soyleBitir(false);},
+  soyledim(){D.soyleAc();soyleSonuc(true);},mikBasla(){mikBasla();},mikKabul(){D.v.ayar.mik=true;D.kaydet();mikBasla();},mikRed(){D.v.ayar.mik=false;D.kaydet();if(sayfa==='soyle')isler.soyledim();else geri();},mikBitti(){Mikrofon.bitir();},mikDene,mikDeneBitir(){ayar();},indirHepsi(){Indir.hepsi();indirYaz();},indirDur(){Indir.dur();},mikBirak(){D.soyledi(false);ilerle();},mikGec(){A.soyletIleri();},soyleIyi(){soyleBitir(true);},soyleOlsun(){soyleBitir(false);},
   yeniDers(){D.kapat();const q=D.siradakiKose(),c=D.siradakiKonusma(),h=D.siradakiHikaye(),g=D.siradakiGrup();if(q)A.koseBasla(q.id);else if(c)konusmaBasla(c.id);else if(h)isler.hikayeAc({dataset:{g:h.id}});else if(g)dersBasla(g);else ev();},
   geri(){geri();},ileriBak(){if(S.i+1<gecmis.length)geriBak(S.i+1);else ders();},ilkDers(){D.basla(D.gruplar[0].id);ders();},yolaDon(){yoldaIlerle(gelis[1]);},
   dokundu,ilerle,duydum,sesTekrar(){denetimCal(true);},sesGelmiyor,sesYeniden(){ders();},resimle(){D.sessizMod(true);ders();},
@@ -909,7 +929,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('change',e=>{if(e.target.id==='dGrup')deneme.grup=e.target.value;});
 // ---------- Atölye: dersleri tamamlayan çalışmalar ----------
-const A=window.Atolye({get D(){return D;},get S(){return S;},get sayfa(){return sayfa;},get isler(){return isler;},set sesBasladi(f){sesBasladi=f;},$,$$,IC,ekran,soyle,dg,ana,svg,resim,dosya,K:k=>D.kelimeler[k],sessiz,okunusKutu,heceler,az,zamanla,devamBekle,kutucuk,rozetli,kacis,enId,sadeUst,geriUst:sadeUst(),sigdir,altYaz,parlat,noktalar,kisi,afis,simge,sakin,cik,resimAc,sesSorunu,uyanik,mikVar,soyletEkran,git:x=>isler[x]({dataset:{}})});
+const A=window.Atolye({get D(){return D;},get S(){return S;},get sayfa(){return sayfa;},get isler(){return isler;},set sesBasladi(f){sesBasladi=f;},$,$$,IC,ekran,soyle,dg,ana,svg,resim,dosya,K:k=>D.kelimeler[k],sessiz,okunusKutu,heceler,az,zamanla,devamBekle,kutucuk,rozetli,kacis,enId,sadeUst,geriUst:sadeUst(),sigdir,altYaz,parlat,noktalar,kisi,afis,simge,sakin,cik,resimAc,sesSorunu,uyanik,mikVar,soyletEkran,kapanis,git:x=>isler[x]({dataset:{}})});
 Object.assign(isler,A.isler,{koseTamam(){const q=A.kose.q;if(YOLDAN.includes(gelis[0]))yoldaIlerle('s:'+q.id);else if(gelis[0]==='koseListe')isler[q.tur==='ses'?'sesler':'sirlar']();else ev();},hikTamam(){if(YOLDAN.includes(gelis[0]))yoldaIlerle('h:'+A.hik.id);else if(gelis[0]==='hikayeler')isler.hikayeler();else ev();}});
 function geri(){
   if($('#sorun')){sorunuKapat();return true;}
@@ -926,6 +946,7 @@ function geri(){
   ev();return true;
 }
 window.geriDon=geri;
+window.addEventListener('offline',()=>{if(sayfa==='ayar')indirYaz();});
 window.addEventListener('resize',()=>{gorunum();$('#ana').classList.remove('dar1','dar2','dar3');sigdir();albumSigdir();mikSigdir();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&geri())e.preventDefault();});
 gorunum();ev();

@@ -475,3 +475,8 @@ html .evKutu.evKutu:disabled{background:#ece5d6}
 .kontrast .tabloDg img,.kontrast .buyukTablo img{border-color:#003a31}
 @media (min-width:700px){.galeri{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (min-aspect-ratio:1/1) and (max-height:560px){.galeri{grid-template-columns:repeat(4,minmax(0,1fr))}.buyukTablo img{max-height:52vh}}
+
+/* 4.5: internetsiz kullan, yeni tablo haberi */
+#indirYer progress{display:block;height:18px;margin:4px 0;accent-color:var(--yesil)}.indirSay{font-weight:700;text-align:center}#indirYer .indirTamam{display:flex;align-items:center;gap:10px;color:var(--yesil)}.indirTamam .ik{width:1.5em;height:1.5em;flex:none}
+.yeniTablo{display:flex;align-items:center;gap:12px;width:100%;max-width:420px;padding:8px 14px 8px 8px;background:#fffdf8;border:1.5px solid var(--kenarA);border-radius:20px;color:var(--murekkep);text-align:left;min-height:64px;flex:none}
+.yeniTablo img{width:76px;height:56px;object-fit:cover;border:4px solid #b98a2f;border-radius:3px;flex:none}.yeniTablo span{flex:1;min-width:0}.yeniTablo small{display:block;font-size:min(.8rem,4.2vw);color:var(--yumusak)}.yeniTablo b{display:block;font-size:min(1rem,5vw);line-height:1.2}.yeniTablo .ik{flex:none;width:1.2em;height:1.2em}
