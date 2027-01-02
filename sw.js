@@ -1,7 +1,7 @@
-const AD='ilk-soz-web-ae17a53867',KULAK='ilk-soz-kulak-f122a20e1a',MEDYA='ilk-soz-medya',LISTE='liste.json?v=28483a1db2';   // Söyleyiş motoru büyük: uygulama yenilense de bir daha inmez.
+const AD='ilk-soz-web-4ad6efc687',KULAK='ilk-soz-kulak-f122a20e1a',MEDYA='ilk-soz-medya',LISTE='liste.json?v=88099225e8';   // Söyleyiş motoru büyük: uygulama yenilense de bir daha inmez.
 const KOK=new URL('./',location.href).pathname;let tablo=null;
 const damga=()=>tablo||=caches.match(LISTE).then(r=>r||fetch(LISTE)).then(r=>r.json()).catch(()=>{tablo=null;return {};});
-self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(AD).then(c=>c.addAll(["./","liste.json?v=28483a1db2","icerik.js?v=ae17a53867","stil.css?v=ae17a53867","ses.js?v=ae17a53867","agiz.js?v=ae17a53867","kulak.js?v=ae17a53867","mikrofon.js?v=ae17a53867","indir.js?v=ae17a53867","ders.js?v=ae17a53867","atolye.js?v=ae17a53867","uygulama.js?v=ae17a53867","serbest.js?v=ae17a53867"])));});
+self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(AD).then(c=>c.addAll(["./","liste.json?v=88099225e8","icerik.js?v=4ad6efc687","stil.css?v=4ad6efc687","ses.js?v=4ad6efc687","agiz.js?v=4ad6efc687","kulak.js?v=4ad6efc687","mikrofon.js?v=4ad6efc687","indir.js?v=4ad6efc687","ders.js?v=4ad6efc687","atolye.js?v=4ad6efc687","uygulama.js?v=4ad6efc687","serbest.js?v=4ad6efc687"])));});
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
   for(const k of await caches.keys())if((k.startsWith('ilk-soz-web-')||k.startsWith('ilk-soz-kulak-'))&&k!==AD&&k!==KULAK)await caches.delete(k);
   await clients.claim();

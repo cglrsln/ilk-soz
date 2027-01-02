@@ -377,7 +377,7 @@ async function kopyala(m){
   const t=document.createElement('textarea');let ok=false;t.value=m;t.style.cssText='position:fixed;opacity:0';document.body.append(t);t.select();try{ok=document.execCommand('copy');}catch{}t.remove();return ok;
 }
 // ---------- Deneme özeti: uzaktaki denemeciden bilgi almak için. Ad, sağlık kartı ve kişisel bilgi içermez; kendisi göndermezse cihazda kalır. ----------
-const SURUM='4.7.0';
+const SURUM='4.8.0';
 let oz='';
 function ozetYaz(){
   const d=D(),v=d.v,W=Object.entries(v.kelime).filter(([k])=>K(k)),top=a=>W.reduce((n,[,w])=>n+(w[a]||0),0),biten=d.gruplar.filter(g=>v.gruplar[g.id]&&v.gruplar[g.id].bitti),a=d.acik();

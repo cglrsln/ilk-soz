@@ -487,3 +487,12 @@ html .evKutu.evKutu:disabled{background:#ece5d6}
 .tablolu[data-sayfa=ev] #ust{background:#fffdf8;border:1.5px solid var(--k);border-radius:99px;padding:0 12px}.tablolu[data-sayfa=ev]::before{height:min(56vh,520px)}
 @media (max-height:620px){.hosgeldin{display:none}}
 .tablolu[data-sayfa=ev] #ust{padding:0 8px}.tablolu[data-sayfa=ev] .logo{white-space:nowrap}
+
+/* 4.8: soru ekranında boş yer kalmasın; uzun telefonlarda resim ve yazı büyür */
+@media (min-height:740px) and (max-width:520px){
+.n3.yazili>.secenek.secenek,.n3.yazili>.secenek.secenek:nth-child(3){height:min((100vh - 400px)/3,150px,35vw);height:min((100svh - 400px)/3,150px,35vw)}
+html:not(.iri) .n3.yazili>.secenek .alt{font-size:min(1.35rem,6.4vw)}
+.soru .secenekler.n2:not(.yazili){grid-template-columns:1fr}.soru .n2:not(.yazili)>.secenek{width:min(100%,(100vh - 410px)/2,300px);width:min(100%,(100svh - 410px)/2,300px)}
+.soru .secenekler.n2.yazili{grid-template-columns:1fr;gap:12px}.soru .n2.yazili>.secenek.secenek{width:100%;flex-direction:row;align-items:center;height:min((100vh - 440px)/2,160px,42vw);height:min((100svh - 440px)/2,160px,42vw)}.soru .n2.yazili>.secenek img{height:100%;width:auto;aspect-ratio:1}
+.soru .n2.yazili>.secenek .alt{flex:1;text-align:left;padding:4px 10px 4px 14px;font-size:min(1.35rem,6.2vw)}.soru .n2.yazili>.secenek .alt.uzunSoz{font-size:min(1.2rem,5.6vw)}
+}
